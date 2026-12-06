@@ -491,11 +491,12 @@ body{
             <div class="chem-ctl">
               <label>Parcerias a partir de <b id="chemThrTxt">66%</b><input type="range" id="chemThr" min="30" max="90" step="2" value="66" oninput="chemSetThr(this.value)"></label>
               <label class="chk"><input type="checkbox" id="chemWeak" onchange="chemSetWeak(this.checked)"> mostrar as fracas</label>
+              <label class="chk"><input type="checkbox" id="chemPos" checked onchange="chemSetPos(this.checked)"> colorir por posição</label>
               <label class="chk"><input type="checkbox" id="chemFreq" onchange="chemSetFreq(this.checked)"> só frequentes</label>
               <button class="act" type="button" onclick="chemReorganizar()">↻ <span>Reorganizar</span></button>
             </div>
             <div id="chemGraph"></div>
-            <div class="chem-leg"><span><i style="background:var(--good)"></i>química alta</span><span><i style="background:var(--warn)"></i>média</span><span><i style="background:var(--crit)"></i>baixa</span><span>Arraste os jogadores · pince para o zoom · toque para ver as parcerias</span></div>
+            <div class="chem-leg"><span><i style="background:var(--good)"></i>química alta</span><span><i style="background:var(--warn)"></i>média</span><span><i style="background:var(--crit)"></i>baixa</span><span id="chemPosLeg"><i style="background:#ff8fb1"></i>ataque <i style="background:#5fb3e8;margin-left:8px"></i>meio <i style="background:#b79cff;margin-left:8px"></i>defesa <i style="background:var(--accent);margin-left:8px;height:8px;width:8px;border-radius:50%"></i>craque</span><span>Arraste os jogadores · pince para o zoom · toque para ver as parcerias</span></div>
           </div>
         </div>
         <div class="chem-card" id="chemCard"></div>
@@ -1817,9 +1818,10 @@ function toggleExpand(id){ state.expandedId = state.expandedId===id?null:id; ren
 // INTERAÇÕES (grafo 2D + card)
 // ═══════════════════════════════════════════
 // ── Grafo de química estilo Obsidian: nós = jogadores, ligações = química (força, arraste e zoom) ──
-const CG={nodes:null,edges:[],thr:0.66,weak:false,freq:false,view:{x:0,y:0,k:1},alpha:1,raf:0,drag:null,ptrs:new Map(),pinch:null,cv:null,W:300,H:420,key:''};
+const CG={nodes:null,edges:[],thr:0.66,weak:false,freq:false,pos:true,view:{x:0,y:0,k:1},alpha:1,raf:0,drag:null,ptrs:new Map(),pinch:null,cv:null,W:300,H:420,key:''};
 function chemSetThr(v){ CG.thr=v/100; document.getElementById('chemThrTxt').textContent=v+'%'; chemRebuild(false); }
 function chemSetWeak(on){ CG.weak=on; chemRebuild(false); }
+function chemSetPos(on){ CG.pos=on; document.getElementById('chemPosLeg').style.display=on?'':'none'; chemDraw(); }
 function chemSetFreq(on){ CG.freq=on; chemRebuild(true); }
 function chemReorganizar(){ chemRebuild(true); }
 function chemRebuild(reseed){
@@ -1866,8 +1868,10 @@ function chemDraw(){
     const [x,y]=chemToScreen(n), isSel=n===selN, isNb=nb.has(n), dim=selN&&!isSel&&!isNb, r=n.r*Math.min(1.6,Math.max(0.7,CG.view.k));
     ctx.globalAlpha=dim?0.5:1;
     if(!dim&&(isSel||n.p.notaGR===5)){ ctx.shadowColor=accent; ctx.shadowBlur=isSel?18:9; }
-    ctx.beginPath(); ctx.arc(x,y,r,0,7); ctx.fillStyle=isSel||n.p.notaGR===5?accent:surf; ctx.fill(); ctx.shadowBlur=0;
-    ctx.lineWidth=isSel?2.5:1.4; ctx.strokeStyle=isNb?good:isSel?accent:line; ctx.stroke();
+    ctx.beginPath(); ctx.arc(x,y,r,0,7); const pc=CG.pos?({Ataque:'#ff8fb1',Meio:'#5fb3e8',Defesa:'#b79cff'}[n.p.posicao]||surf):null, craque=n.p.notaGR===5;
+    ctx.fillStyle=pc?pc:(isSel||craque?accent:surf); ctx.fill(); ctx.shadowBlur=0;
+    if(pc&&craque&&!dim){ ctx.lineWidth=2.4; ctx.strokeStyle=accent; ctx.stroke(); }
+    if(!(pc&&craque&&!dim&&!isSel&&!isNb)){ ctx.lineWidth=isSel?2.5:1.4; ctx.strokeStyle=isNb?good:isSel?accent:line; ctx.stroke(); }
     { ctx.globalAlpha=dim?0.55:isSel||isNb?1:0.85; ctx.fillStyle=isSel||isNb?txt:sec; ctx.font=(isSel?'800 ':'600 ')+'10px Sora,sans-serif'; ctx.textAlign='center'; ctx.fillText(n.p.nome.split(' ')[0].slice(0,9),x,y+r+11); }
   });
   ctx.globalAlpha=1;
