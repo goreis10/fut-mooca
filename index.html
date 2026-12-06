@@ -163,6 +163,7 @@ body{
 
 /* ── RESULT ── */
 .result-actions{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap;}
+.result-actions .act{min-width:30%;}
 .act{flex:1;min-width:0;display:flex;align-items:center;justify-content:center;gap:6px;padding:11px 8px;
   border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--text);
   font-size:11px;font-weight:700;cursor:pointer;transition:.14s;white-space:nowrap;}
@@ -434,6 +435,7 @@ body{
           <button class="act primary" onclick="gerarImagem()">📸 <span>Compartilhar</span></button>
           <button class="act" id="editBtn" onclick="toggleEdit()">✏️ <span>Ajustar</span></button>
           <button class="act" onclick="openSaveModal()">💾 <span>Salvar</span></button>
+          <button class="act" id="claudetoBtn" onclick="pedirClaudeto()">🧠 <span>Claudeto</span></button>
           <button class="act" onclick="sortear()">↺ <span>Novo</span></button>
         </div>
         <div class="warn-box" id="warnBox">⚠️ Triângulo da Discórdia detectado — distribuído entre os times.</div>
@@ -441,6 +443,7 @@ body{
 
         <div class="lbl">Resultado</div>
         <div class="teams" id="teams"></div>
+        <div id="claudetoBox"></div>
 
         <div class="result-analysis">
           <div class="analysis-col">
@@ -1597,6 +1600,7 @@ function sortear(userAction=true){
   if(pool.length<needed){ toast(`Selecione ${needed} jogadores`); return; }
   const r=algo(pool,sizes);
   state.lastTeams=r.teams; state.discordia=r.discordiaTriggered; state.lastRodizio=null;
+  const cb=document.getElementById('claudetoBox'); if(cb) cb.innerHTML='';
   state.editMode=false;
   renderResult();
   if(userAction && window.innerWidth<1000) document.getElementById('results').scrollIntoView({behavior:'smooth',block:'nearest'});
@@ -1641,6 +1645,46 @@ function renderResult(){
   if(state.editMode) attachTapHandlers();
   renderRadar();
   renderRodizio();
+}
+
+// ── Claudeto Ancelotti (IA): analisa os times já sorteados; o app confere as trocas por conta ──
+let claudetoBusy=false;
+function claudetoPayload(){
+  const teams=state.lastTeams, quim={};
+  teams.forEach(t=>{ for(let i=0;i<t.length;i++) for(let j=i+1;j<t.length;j++){ const c=getChem(t[i].nome,t[j].nome); if(c>=0.62||c<0.38) quim[[t[i].nome,t[j].nome].sort().join('|')]=+c.toFixed(2); } });
+  return {times:teams.map(t=>t.map(p=>({nome:p.nome,posicao:p.posicao,nota:p.nota,gol:!!p.gol,notaGR:p.notaGR||0,velho:!!p.velho,isGuest:!!p.isGuest,ataque:p.ataque||0,defesa:p.defesa||0,vel:p.vel||0,passe:p.passe||0,chute:p.chute||0,resist:p.resist||0}))),
+    nomes:teams.map((t,i)=>TEAM_NAMES[i]||('Time '+(i+1))), modo:teams.length+' times de '+teams.map(t=>t.length).join('/'), discordia:!!state.discordia, quimica:quim};
+}
+async function pedirClaudeto(){
+  if(!state.lastTeams){ toast('Sorteie os times primeiro'); return; }
+  if(claudetoBusy) return; claudetoBusy=true;
+  const box=document.getElementById('claudetoBox'), btn=document.getElementById('claudetoBtn');
+  btn.disabled=true; box.innerHTML='<div class="lbl">Claudeto Ancelotti</div><div class="panel"><b>🧠 O Claudeto está analisando os times…</b><div style="color:var(--text-sec);font-size:13px;margin-top:4px">Leva uns 20 a 40 segundos.</div></div>';
+  try{
+    const r=await fetch('/api/fut/claudeto',{method:'POST',credentials:'same-origin',headers:{'content-type':'application/json'},body:JSON.stringify(claudetoPayload())});
+    const j=await r.json(); if(!r.ok) throw new Error(j.erro||'Não consegui falar com o Claudeto.');
+    let res=null; for(let k=0;k<60;k++){ await new Promise(o=>setTimeout(o,2500)); const q=await fetch('/api/fut/claudeto/'+j.id,{credentials:'same-origin',cache:'no-store'}); res=await q.json(); if(res.status==='pronto'||res.status==='erro') break; }
+    if(!res||res.status!=='pronto') throw new Error((res&&res.erro)||'O Claudeto demorou demais. Tente de novo.');
+    renderClaudeto(res);
+  }catch(e){ box.innerHTML='<div class="lbl">Claudeto Ancelotti</div><div class="panel" style="color:var(--text-sec)">'+esc(e.message||'Falha.')+(location.hostname.indexOf('gr10.com.br')<0?' (O Claudeto só funciona dentro de gr10.com.br/fut.)':'')+'</div>'; }
+  finally{ claudetoBusy=false; btn.disabled=false; }
+}
+function renderClaudeto(res){
+  const box=document.getElementById('claudetoBox'), nomeT=i=>TEAM_NAMES[i]||('Time '+(i+1));
+  let h='<div class="lbl">Claudeto Ancelotti</div><div class="panel"><div style="line-height:1.5">'+esc(res.analise)+'</div>';
+  if(res.destaques&&res.destaques.length) h+='<ul style="margin:10px 0 0;padding-left:18px;line-height:1.5">'+res.destaques.map(d=>'<li>'+esc(d)+'</li>').join('')+'</ul>';
+  if(res.rodizio) h+='<div style="margin-top:10px;color:var(--text-sec);font-size:13.5px">🔁 '+esc(res.rodizio)+'</div>';
+  if(res.trocas&&res.trocas.length){
+    h+='<div class="lbl" style="margin-top:14px">Trocas sugeridas (conferidas pelo app)</div>';
+    h+=res.trocas.map((t,i)=>'<div style="border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:8px"><b>'+esc(t.de.jogador)+'</b> ('+esc(nomeT(t.de.time))+') ⇄ <b>'+esc(t.para.jogador)+'</b> ('+esc(nomeT(t.para.time))+')<div style="color:var(--text-sec);font-size:13px;margin:4px 0">'+esc(t.motivo)+' · diferença de nota entre os times depois: '+t.diferenca_nota_depois.toFixed(2).replace('.',',')+'</div><button class="act primary" onclick=\'aplicarTrocaClaudeto('+JSON.stringify(t).replace(/'/g,'&#39;').replace(/"/g,'&quot;')+')\'>Aplicar troca</button></div>').join('');
+  } else h+='<div style="margin-top:10px;color:var(--text-sec);font-size:13.5px">✓ Nenhuma troca melhora o sorteio: ele já está bem equilibrado.</div>';
+  box.innerHTML=h+'</div>';
+}
+function aplicarTrocaClaudeto(t){
+  const A=state.lastTeams[t.de.time], B=state.lastTeams[t.para.time]; if(!A||!B) return;
+  const ia=A.findIndex(p=>p.nome===t.de.jogador), ib=B.findIndex(p=>p.nome===t.para.jogador); if(ia<0||ib<0){ toast('Os times mudaram; peça de novo ao Claudeto.'); return; }
+  const tmp=A[ia]; A[ia]=B[ib]; B[ib]=tmp; A.sort((x,y)=>y.nota-x.nota); B.sort((x,y)=>y.nota-x.nota);
+  document.getElementById('claudetoBox').innerHTML=''; renderResult(); toast('Troca aplicada ✓ — peça de novo ao Claudeto se quiser outra opinião.');
 }
 
 // ── Radar comparativo ──
