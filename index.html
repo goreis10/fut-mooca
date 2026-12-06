@@ -250,6 +250,10 @@ body{
 
 /* ── INTERAÇÕES ── */
 .chem-graph{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:10px;margin-bottom:14px;}
+.chem-ctl{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;margin-bottom:8px;font-size:12px;color:var(--text-sec);font-weight:600;}
+.chem-ctl label{display:flex;align-items:center;gap:8px;} .chem-ctl input[type=range]{width:120px;accent-color:var(--accent);} .chem-ctl .act{flex:none;min-width:0;padding:6px 10px;font-size:12px;}
+.chem-leg{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:11px;color:var(--text-sec);margin-top:8px;} .chem-leg i{display:inline-block;width:14px;height:3px;border-radius:2px;margin-right:5px;vertical-align:middle;}
+#chemCanvas{display:block;width:100%;border-radius:12px;background:radial-gradient(circle at 50% 40%,color-mix(in srgb,var(--accent) 6%,var(--surface2)),var(--surface2));touch-action:none;cursor:grab;}
 .chem-card{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:14px 16px;}
 .chem-card .who{display:flex;align-items:center;gap:10px;margin-bottom:12px;}
 .chem-card .who .info{flex:1;}
@@ -483,7 +487,16 @@ body{
       <div class="chem-grid">
         <div>
           <div class="lbl">Química entre jogadores</div>
-          <div class="chem-graph"><div id="chemGraph"></div></div>
+          <div class="chem-graph">
+            <div class="chem-ctl">
+              <label>Parcerias a partir de <b id="chemThrTxt">66%</b><input type="range" id="chemThr" min="30" max="90" step="2" value="66" oninput="chemSetThr(this.value)"></label>
+              <label class="chk"><input type="checkbox" id="chemWeak" onchange="chemSetWeak(this.checked)"> mostrar as fracas</label>
+              <label class="chk"><input type="checkbox" id="chemFreq" onchange="chemSetFreq(this.checked)"> só frequentes</label>
+              <button class="act" type="button" onclick="chemReorganizar()">↻ <span>Reorganizar</span></button>
+            </div>
+            <div id="chemGraph"></div>
+            <div class="chem-leg"><span><i style="background:var(--good)"></i>química alta</span><span><i style="background:var(--warn)"></i>média</span><span><i style="background:var(--crit)"></i>baixa</span><span>Arraste os jogadores · pince para o zoom · toque para ver as parcerias</span></div>
+          </div>
         </div>
         <div class="chem-card" id="chemCard"></div>
       </div>
@@ -1803,26 +1816,86 @@ function toggleExpand(id){ state.expandedId = state.expandedId===id?null:id; ren
 // ═══════════════════════════════════════════
 // INTERAÇÕES (grafo 2D + card)
 // ═══════════════════════════════════════════
+// ── Grafo de química estilo Obsidian: nós = jogadores, ligações = química (força, arraste e zoom) ──
+const CG={nodes:null,edges:[],thr:0.66,weak:false,freq:false,view:{x:0,y:0,k:1},alpha:1,raf:0,drag:null,ptrs:new Map(),pinch:null,cv:null,W:300,H:420,key:''};
+function chemSetThr(v){ CG.thr=v/100; document.getElementById('chemThrTxt').textContent=v+'%'; chemRebuild(false); }
+function chemSetWeak(on){ CG.weak=on; chemRebuild(false); }
+function chemSetFreq(on){ CG.freq=on; chemRebuild(true); }
+function chemReorganizar(){ chemRebuild(true); }
+function chemRebuild(reseed){
+  const list=PLAYERS.filter(p=>!CG.freq||p.freq);
+  const old=new Map((CG.nodes||[]).map(n=>[n.p.nome,n]));
+  CG.nodes=list.map((p,i)=>{ const o=old.get(p.nome); if(o&&!reseed) return o; const a=Math.PI*2*i/list.length, r=60+Math.random()*60; return {p,x:Math.cos(a)*r,y:Math.sin(a)*r,vx:0,vy:0,r:4+Math.max(0,p.nota)*1.5}; });
+  CG.edges=[];
+  for(let i=0;i<CG.nodes.length;i++) for(let j=i+1;j<CG.nodes.length;j++){
+    const s=getChem(CG.nodes[i].p.nome,CG.nodes[j].p.nome);
+    if(s>=CG.thr) CG.edges.push({a:CG.nodes[i],b:CG.nodes[j],s,weak:false});
+    else if(CG.weak&&s<0.38) CG.edges.push({a:CG.nodes[i],b:CG.nodes[j],s,weak:true});
+  }
+  CG.alpha=1; for(let i=0;i<320&&CG.alpha>0.02;i++) chemStep();   // já abre assentado
+  CG.alpha=Math.max(CG.alpha,0.15); if(reseed) chemFit(); chemLoop(); chemDraw();
+}
+function chemFit(){
+  const N=CG.nodes; if(!N.length) return; let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9; N.forEach(n=>{x0=Math.min(x0,n.x);x1=Math.max(x1,n.x);y0=Math.min(y0,n.y);y1=Math.max(y1,n.y);});
+  const k=Math.min((CG.W-70)/Math.max(60,x1-x0),(CG.H-70)/Math.max(60,y1-y0),2.4); CG.view={x:-(x0+x1)/2*k,y:-(y0+y1)/2*k,k:Math.max(0.5,k)};
+}
+function chemStep(){
+  const N=CG.nodes, a=CG.alpha;
+  for(let i=0;i<N.length;i++) for(let j=i+1;j<N.length;j++){
+    let dx=N[j].x-N[i].x, dy=N[j].y-N[i].y, d2=dx*dx+dy*dy+0.01; if(d2>250000) continue; const d=Math.sqrt(d2), f=(4200/d2)*a; dx/=d; dy/=d;
+    N[i].vx-=dx*f; N[i].vy-=dy*f; N[j].vx+=dx*f; N[j].vy+=dy*f; }
+  CG.edges.forEach(e=>{ if(e.weak) return; const dx=e.b.x-e.a.x, dy=e.b.y-e.a.y, d=Math.sqrt(dx*dx+dy*dy)+0.01, L=46+(1-e.s)*150, f=(d-L)*(0.012+e.s*0.05)*a, fx=dx/d*f, fy=dy/d*f;
+    e.a.vx+=fx; e.a.vy+=fy; e.b.vx-=fx; e.b.vy-=fy; });
+  N.forEach(n=>{ n.vx-=n.x*0.012*a; n.vy-=n.y*0.012*a; if(n===(CG.drag&&CG.drag.node)){ n.vx=n.vy=0; return; } n.vx*=0.82; n.vy*=0.82; n.x+=n.vx; n.y+=n.vy; });
+  CG.alpha=Math.max(0,a*0.985-0.0008);
+}
+function chemLoop(){ if(CG.raf) return; const tick=()=>{ CG.raf=0; if(state.tab!=='interacoes') return; if(CG.alpha>0.01||CG.drag){ chemStep(); chemDraw(); CG.raf=requestAnimationFrame(tick); } else chemDraw(); }; CG.raf=requestAnimationFrame(tick); }
+function chemToScreen(n){ const v=CG.view; return [CG.W/2+v.x+n.x*v.k, CG.H/2+v.y+n.y*v.k]; }
+function chemDraw(){
+  const cv=CG.cv; if(!cv) return; const ctx=cv.getContext('2d'), dpr=window.devicePixelRatio||1;
+  ctx.setTransform(dpr,0,0,dpr,0,0); ctx.clearRect(0,0,CG.W,CG.H);
+  const sel=PLAYERS[state.chemSel], selN=CG.nodes.find(n=>n.p.nome===(sel&&sel.nome));
+  const nb=new Set(); if(selN) CG.edges.forEach(e=>{ if(e.a===selN) nb.add(e.b); if(e.b===selN) nb.add(e.a); });
+  const good=cvar('--good'), warn=cvar('--warn'), crit=cvar('--crit'), accent=cvar('--accent'), surf=cvar('--surface'), line=cvar('--line'), txt=cvar('--text'), sec=cvar('--text-sec');
+  CG.edges.forEach(e=>{
+    const [x1,y1]=chemToScreen(e.a), [x2,y2]=chemToScreen(e.b), on=selN&&(e.a===selN||e.b===selN), dim=selN&&!on;
+    ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2,y2); ctx.setLineDash(e.weak?[4,4]:[]);
+    ctx.strokeStyle=e.weak?crit:e.s>=0.62?good:warn; ctx.globalAlpha=dim?0.07:on?0.95:(e.weak?0.35:0.28+e.s*0.35); ctx.lineWidth=(on?1.6:0.8)+e.s*(on?3:2); ctx.stroke(); });
+  ctx.setLineDash([]);
+  CG.nodes.forEach(n=>{
+    const [x,y]=chemToScreen(n), isSel=n===selN, isNb=nb.has(n), dim=selN&&!isSel&&!isNb, r=n.r*Math.min(1.6,Math.max(0.7,CG.view.k));
+    ctx.globalAlpha=dim?0.5:1;
+    if(!dim&&(isSel||n.p.notaGR===5)){ ctx.shadowColor=accent; ctx.shadowBlur=isSel?18:9; }
+    ctx.beginPath(); ctx.arc(x,y,r,0,7); ctx.fillStyle=isSel||n.p.notaGR===5?accent:surf; ctx.fill(); ctx.shadowBlur=0;
+    ctx.lineWidth=isSel?2.5:1.4; ctx.strokeStyle=isNb?good:isSel?accent:line; ctx.stroke();
+    { ctx.globalAlpha=dim?0.55:isSel||isNb?1:0.85; ctx.fillStyle=isSel||isNb?txt:sec; ctx.font=(isSel?'800 ':'600 ')+'10px Sora,sans-serif'; ctx.textAlign='center'; ctx.fillText(n.p.nome.split(' ')[0].slice(0,9),x,y+r+11); }
+  });
+  ctx.globalAlpha=1;
+}
+function chemHit(px,py){ for(let i=CG.nodes.length-1;i>=0;i--){ const n=CG.nodes[i], [x,y]=chemToScreen(n), r=Math.max(14,n.r*CG.view.k+6); if((px-x)**2+(py-y)**2<=r*r) return n; } return null; }
+function chemInit(){
+  const host=document.getElementById('chemGraph'); if(!host) return;
+  const W=Math.max(260,host.clientWidth||300), H=window.innerWidth>=1000?560:440, dpr=window.devicePixelRatio||1;
+  if(!CG.cv||CG.cv.parentNode!==host){
+    host.innerHTML='<canvas id="chemCanvas"></canvas>'; CG.cv=document.getElementById('chemCanvas'); const cv=CG.cv;
+    const pos=e=>{ const r=cv.getBoundingClientRect(); return [e.clientX-r.left,e.clientY-r.top]; };
+    cv.addEventListener('pointerdown',e=>{ cv.setPointerCapture(e.pointerId); CG.ptrs.set(e.pointerId,pos(e)); if(CG.ptrs.size===2){ const [a,b]=[...CG.ptrs.values()]; CG.pinch={d:Math.hypot(a[0]-b[0],a[1]-b[1]),k:CG.view.k}; CG.drag=null; return; }
+      const [px,py]=pos(e), n=chemHit(px,py); CG.drag={node:n,sx:px,sy:py,vx:CG.view.x,vy:CG.view.y,moved:false}; cv.style.cursor='grabbing'; });
+    cv.addEventListener('pointermove',e=>{ if(!CG.ptrs.has(e.pointerId)) return; CG.ptrs.set(e.pointerId,pos(e));
+      if(CG.pinch&&CG.ptrs.size>=2){ const [a,b]=[...CG.ptrs.values()], d=Math.hypot(a[0]-b[0],a[1]-b[1]); CG.view.k=Math.min(3,Math.max(0.4,CG.pinch.k*d/CG.pinch.d)); chemLoop(); chemDraw(); return; }
+      if(!CG.drag) return; const [px,py]=pos(e); if(Math.abs(px-CG.drag.sx)+Math.abs(py-CG.drag.sy)>4) CG.drag.moved=true;
+      if(CG.drag.node&&CG.drag.moved){ const v=CG.view; CG.drag.node.x=(px-CG.W/2-v.x)/v.k; CG.drag.node.y=(py-CG.H/2-v.y)/v.k; CG.alpha=Math.max(CG.alpha,0.25); chemLoop(); }
+      else if(!CG.drag.node&&CG.drag.moved){ CG.view.x=CG.drag.vx+px-CG.drag.sx; CG.view.y=CG.drag.vy+py-CG.drag.sy; chemDraw(); } });
+    const up=e=>{ CG.ptrs.delete(e.pointerId); if(CG.ptrs.size<2) CG.pinch=null; const d=CG.drag; if(d&&!CG.ptrs.size){ if(!d.moved&&d.node){ selectChem(PLAYERS.findIndex(p=>p.nome===d.node.p.nome)); } CG.drag=null; cv.style.cursor='grab'; chemLoop(); } };
+    cv.addEventListener('pointerup',up); cv.addEventListener('pointercancel',up);
+    cv.addEventListener('wheel',e=>{ e.preventDefault(); CG.view.k=Math.min(3,Math.max(0.4,CG.view.k*(e.deltaY<0?1.1:0.91))); chemDraw(); },{passive:false});
+  }
+  CG.W=W; CG.H=H; CG.cv.style.height=H+'px'; CG.cv.width=W*dpr; CG.cv.height=H*dpr;
+  if(!CG.nodes) chemRebuild(true); else { CG.alpha=Math.max(CG.alpha,0.2); chemLoop(); chemDraw(); }
+}
 function renderChem(){
   const sel=PLAYERS[state.chemSel]||PLAYERS[0];
-  const N=PLAYERS.length, c=150, r=118;
-  const accent=cvar('--accent'), surface2=cvar('--surface2'), line=cvar('--line'), txt=cvar('--text-sec');
-  const nodes=PLAYERS.map((p,i)=>{const ang=Math.PI*2*i/N-Math.PI/2;return{p,i,x:c+r*Math.cos(ang),y:c+r*Math.sin(ang)};});
-  const selNode=nodes[state.chemSel]||nodes[0];
-  let edges='';
-  nodes.forEach(n=>{
-    if(n.i===selNode.i)return;
-    const s=getChem(sel.nome,n.p.nome), col=cvar(chemVar(s));
-    edges+=`<line x1="${selNode.x}" y1="${selNode.y}" x2="${n.x}" y2="${n.y}" stroke="${col}" stroke-width="${(1+s*2.5).toFixed(1)}" stroke-opacity="${(s*0.7+0.12).toFixed(2)}"/>`;
-  });
-  let circles='';
-  nodes.forEach(n=>{
-    const on=n.i===selNode.i;
-    circles+=`<circle cx="${n.x}" cy="${n.y}" r="${on?9:6}" fill="${on?accent:surface2}" stroke="${on?accent:line}" stroke-width="${on?2:1}" style="cursor:pointer" onclick="selectChem(${n.i})"/>`+
-      `<text x="${n.x}" y="${n.y+ (n.y<c?-11:16)}" fill="${txt}" font-size="8" font-weight="700" text-anchor="middle" font-family="Sora" style="pointer-events:none">${esc(n.p.nome.split(' ')[0].slice(0,7))}</text>`;
-  });
-  document.getElementById('chemGraph').innerHTML=`<svg viewBox="0 0 300 300" style="width:100%;height:auto;">${edges}${circles}</svg>`;
-
+  chemInit(); chemDraw();
   const others=PLAYERS.filter(p=>p.id!==sel.id).map(p=>{const s=getChem(sel.nome,p.nome);return{p,s,pct:Math.round(s*100),lv:chemLevel(s)};});
   const best=[...others].sort((a,b)=>b.s-a.s).slice(0,3);
   const worst=[...others].sort((a,b)=>a.s-b.s).slice(0,2);
