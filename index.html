@@ -1648,26 +1648,32 @@ function renderResult(){
 }
 
 // ── Claudeto Ancelotti (IA): analisa os times já sorteados; o app confere as trocas por conta ──
-let claudetoBusy=false;
 function claudetoPayload(){
   const teams=state.lastTeams, quim={};
   teams.forEach(t=>{ for(let i=0;i<t.length;i++) for(let j=i+1;j<t.length;j++){ const c=getChem(t[i].nome,t[j].nome); if(c>=0.62||c<0.38) quim[[t[i].nome,t[j].nome].sort().join('|')]=+c.toFixed(2); } });
   return {times:teams.map(t=>t.map(p=>({nome:p.nome,posicao:p.posicao,nota:p.nota,gol:!!p.gol,notaGR:p.notaGR||0,velho:!!p.velho,isGuest:!!p.isGuest,ataque:p.ataque||0,defesa:p.defesa||0,vel:p.vel||0,passe:p.passe||0,chute:p.chute||0,resist:p.resist||0}))),
     nomes:teams.map((t,i)=>TEAM_NAMES[i]||('Time '+(i+1))), modo:teams.length+' times de '+teams.map(t=>t.length).join('/'), discordia:!!state.discordia, quimica:quim};
 }
+let claudetoRun=0;
 async function pedirClaudeto(){
   if(!state.lastTeams){ toast('Sorteie os times primeiro'); return; }
-  if(claudetoBusy) return; claudetoBusy=true;
-  const box=document.getElementById('claudetoBox'), btn=document.getElementById('claudetoBtn');
-  btn.disabled=true; box.innerHTML='<div class="lbl">Claudeto Ancelotti</div><div class="panel"><b>🧠 O Claudeto está analisando os times…</b><div style="color:var(--text-sec);font-size:13px;margin-top:4px">Leva uns 20 a 40 segundos.</div></div>';
+  const my=++claudetoRun, box=document.getElementById('claudetoBox');
+  box.innerHTML='<div class="lbl">Claudeto Ancelotti</div><div class="panel"><b>🧠 O Claudeto está analisando os times…</b><div style="color:var(--text-sec);font-size:13px;margin-top:4px">Leva uns 20 a 40 segundos. Pode tocar em Claudeto de novo para recomeçar.</div></div>';
+  const falha=(msg)=>{ if(my!==claudetoRun) return; box.innerHTML='<div class="lbl">Claudeto Ancelotti</div><div class="panel"><div style="color:var(--text-sec)">'+esc(msg)+(location.hostname.indexOf('gr10.com.br')<0?' (O Claudeto só funciona dentro de gr10.com.br/fut.)':'')+'</div><button class="act primary" style="margin-top:10px" onclick="pedirClaudeto()">🧠 Tentar de novo</button></div>'; };
   try{
-    const r=await fetch('/api/fut/claudeto',{method:'POST',credentials:'same-origin',headers:{'content-type':'application/json'},body:JSON.stringify(claudetoPayload())});
-    const j=await r.json(); if(!r.ok) throw new Error(j.erro||'Não consegui falar com o Claudeto.');
-    let res=null; for(let k=0;k<60;k++){ await new Promise(o=>setTimeout(o,2500)); const q=await fetch('/api/fut/claudeto/'+j.id,{credentials:'same-origin',cache:'no-store'}); res=await q.json(); if(res.status==='pronto'||res.status==='erro') break; }
-    if(!res||res.status!=='pronto') throw new Error((res&&res.erro)||'O Claudeto demorou demais. Tente de novo.');
+    let r,j; try{ r=await fetch('/api/fut/claudeto',{method:'POST',credentials:'same-origin',headers:{'content-type':'application/json'},body:JSON.stringify(claudetoPayload())}); j=await r.json(); }
+    catch(e){ return falha('Não consegui falar com o servidor (sua sessão pode ter expirado: recarregue a página e entre de novo).'); }
+    if(!r.ok) return falha(j.erro||('Erro '+r.status+' ao chamar o Claudeto.'));
+    let res=null, fails=0;
+    for(let k=0;k<80&&my===claudetoRun;k++){
+      await new Promise(o=>setTimeout(o,2500));
+      try{ const q=await fetch('/api/fut/claudeto/'+j.id,{credentials:'same-origin',cache:'no-store'}); res=await q.json(); fails=0; if(res.status==='pronto'||res.status==='erro') break; }
+      catch(e){ if(++fails>=8) return falha('A conexão caiu enquanto o Claudeto pensava. Toque em tentar de novo.'); }
+    }
+    if(my!==claudetoRun) return;
+    if(!res||res.status!=='pronto') return falha((res&&res.erro)||'O Claudeto demorou demais.');
     renderClaudeto(res);
-  }catch(e){ box.innerHTML='<div class="lbl">Claudeto Ancelotti</div><div class="panel" style="color:var(--text-sec)">'+esc(e.message||'Falha.')+(location.hostname.indexOf('gr10.com.br')<0?' (O Claudeto só funciona dentro de gr10.com.br/fut.)':'')+'</div>'; }
-  finally{ claudetoBusy=false; btn.disabled=false; }
+  }catch(e){ falha('Algo deu errado: '+(e&&e.message||'falha')); }
 }
 function renderClaudeto(res){
   const box=document.getElementById('claudetoBox'), nomeT=i=>TEAM_NAMES[i]||('Time '+(i+1));
@@ -1684,7 +1690,7 @@ function aplicarTrocaClaudeto(t){
   const A=state.lastTeams[t.de.time], B=state.lastTeams[t.para.time]; if(!A||!B) return;
   const ia=A.findIndex(p=>p.nome===t.de.jogador), ib=B.findIndex(p=>p.nome===t.para.jogador); if(ia<0||ib<0){ toast('Os times mudaram; peça de novo ao Claudeto.'); return; }
   const tmp=A[ia]; A[ia]=B[ib]; B[ib]=tmp; A.sort((x,y)=>y.nota-x.nota); B.sort((x,y)=>y.nota-x.nota);
-  document.getElementById('claudetoBox').innerHTML=''; renderResult(); toast('Troca aplicada ✓ — peça de novo ao Claudeto se quiser outra opinião.');
+  renderResult(); document.getElementById('claudetoBox').innerHTML='<div class="lbl">Claudeto Ancelotti</div><div class="panel">✓ Troca aplicada.<div style="margin-top:10px"><button class="act primary" onclick="pedirClaudeto()">🧠 Pedir nova opinião ao Claudeto</button></div></div>'; toast('Troca aplicada ✓');
 }
 
 // ── Radar comparativo ──
