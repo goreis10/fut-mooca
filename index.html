@@ -22,7 +22,7 @@
   --bg:#0F1B2D; --surface:#15253B; --surface2:#1B2E47; --line:#263A55;
   --text:#FFFFFF; --text-sec:#A7B3C5; --text-weak:#6E7F96;
   --accent:#F2B33D; --accent-ink:#0F1B2D;
-  --verde:#34D399; --amarelo:#F2B33D; --azul:#4A9EFF;
+  --verde:#34D399; --amarelo:#F2B33D; --azul:#4A9EFF; --vermelho:#FF6B6B; --roxo:#A78BFA; --rosa:#F472B6;
   --good:#34D399; --warn:#F2B33D; --crit:#FF6B6B;
   --shadow:0 30px 80px rgba(0,0,0,.45);
   --shadow-card:0 6px 18px rgba(0,0,0,.35);
@@ -31,7 +31,7 @@
   --bg:#F4F6FA; --surface:#FFFFFF; --surface2:#EDF1F6; --line:#D5DDE8;
   --text:#0F1B2D; --text-sec:#5A6B82; --text-weak:#8A98AB;
   --accent:#C98A0B; --accent-ink:#FFFFFF;
-  --verde:#1F7A4C; --amarelo:#B7811A; --azul:#2E7FE6;
+  --verde:#1F7A4C; --amarelo:#B7811A; --azul:#2E7FE6; --vermelho:#C53030; --roxo:#6D4FC2; --rosa:#C2417F;
   --good:#1F7A4C; --warn:#B7811A; --crit:#D84545;
   --shadow:0 20px 60px rgba(15,27,45,.18);
   --shadow-card:0 4px 14px rgba(15,27,45,.10);
@@ -366,6 +366,61 @@ body{
   .chem-grid{display:grid;grid-template-columns:1fr 380px;gap:24px;align-items:start;}
   #chemGraph svg{max-width:520px;margin:0 auto;}
 }
+/* Sorteio com o Claudeto (espera) */
+.results-col.esperando > :not(#sorteioBox){display:none!important;}
+.btn-sec{width:100%;margin-top:8px;padding:12px;border-radius:14px;border:1px solid var(--line);background:var(--surface2);color:var(--text-sec);font-weight:700;font-size:13px;cursor:pointer;}
+.btn-sec:hover{color:var(--text);border-color:var(--accent);}
+.spin{display:inline-block;width:14px;height:14px;border:2px solid var(--line);border-top-color:var(--accent);border-radius:50%;animation:spin 1s linear infinite;vertical-align:-2px;margin-right:6px;}
+@keyframes spin{to{transform:rotate(360deg);}}
+.origem{display:inline-block;font-size:10.5px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;padding:3px 8px;border-radius:6px;margin-bottom:8px;}
+.origem.ia{color:var(--accent);background:color-mix(in srgb,var(--accent) 16%,transparent);}
+.origem.pc{color:var(--text-sec);background:var(--surface2);}
+/* Cadastro (jogadores e regras) */
+.cad-aviso{display:none;background:color-mix(in srgb,var(--warn) 12%,var(--surface));border:1px solid color-mix(in srgb,var(--warn) 40%,transparent);border-radius:12px;padding:10px 12px;font-size:13px;color:var(--text);margin-bottom:14px;}
+.cad-aviso.show{display:block;}
+.cad-sec{margin-bottom:26px;}
+.cad-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px;}
+.cad-head .lbl{margin:0;}
+.cad-head .act{flex:0 0 auto;padding:8px 12px;font-size:12.5px;}
+.cad-row{display:flex;align-items:center;gap:10px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:8px;cursor:pointer;}
+.cad-row:hover{border-color:var(--accent);}
+.cad-row .info{flex:1;min-width:0;}
+.cad-row .info b{display:block;font-size:14px;color:var(--text);}
+.cad-row .info span{font-size:12px;color:var(--text-sec);}
+.cad-row.off{opacity:.55;}
+.tagf{font-size:10px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;padding:3px 8px;border-radius:6px;flex-shrink:0;}
+.tagf.freq{color:var(--good);background:color-mix(in srgb,var(--good) 15%,transparent);}
+.tagf.ev{color:var(--azul);background:color-mix(in srgb,var(--azul) 15%,transparent);}
+.tagf.arq{color:var(--text-weak);background:var(--surface2);}
+.cad-ed{background:var(--surface);border:1px solid var(--accent);border-radius:14px;padding:14px;margin-bottom:10px;}
+.cad-ed .cl{font-size:11px;font-weight:700;color:var(--text-sec);text-transform:uppercase;letter-spacing:.06em;margin:12px 0 6px;}
+.cad-ed input[type=text],.cad-ed textarea{width:100%;background:var(--surface2);border:1px solid var(--line);border-radius:8px;padding:9px 10px;color:var(--text);font-size:14px;}
+.cad-ed textarea{min-height:70px;resize:vertical;font-family:inherit;}
+.cad-ed .hint{font-size:12px;color:var(--text-weak);margin-top:4px;line-height:1.4;}
+.cad-ed .grng label{width:96px;}
+.cad-ed .grng b{width:30px;}
+.cad-btns{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap;}
+.cad-btns button{flex:1;min-width:90px;padding:11px;border-radius:10px;border:1px solid var(--line);background:var(--surface2);color:var(--text);font-weight:700;font-size:13px;cursor:pointer;}
+.cad-btns button.ok{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);}
+.cad-btns button.perigo{color:var(--crit);}
+.cad-btns button:disabled{opacity:.45;cursor:not-allowed;}
+.regra{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:8px;}
+.regra.off{opacity:.55;}
+.regra-top{display:flex;align-items:flex-start;gap:10px;}
+.regra-top .ic{font-size:18px;line-height:1.2;}
+.regra-top .tx{flex:1;min-width:0;}
+.regra-top .tx b{display:block;font-size:14px;color:var(--text);}
+.regra-top .tx span{display:block;font-size:12.5px;color:var(--text-sec);line-height:1.45;margin-top:2px;}
+.regra .tipo{display:inline-block;margin-top:6px;font-size:10px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;padding:2px 7px;border-radius:6px;color:var(--text-sec);background:var(--surface2);}
+.regra .tipo.dura{color:var(--good);background:color-mix(in srgb,var(--good) 14%,transparent);}
+.regra .tipo.ia{color:var(--accent);background:color-mix(in srgb,var(--accent) 14%,transparent);}
+.regra-acoes{display:flex;gap:6px;margin-top:10px;}
+.regra-acoes button{padding:6px 10px;border-radius:8px;border:1px solid var(--line);background:var(--surface2);color:var(--text-sec);font-weight:700;font-size:12px;cursor:pointer;}
+.regra-acoes button.on{color:var(--good);border-color:var(--good);}
+.cad-chips{display:flex;flex-wrap:wrap;gap:6px;max-height:220px;overflow:auto;padding:2px;}
+.cad-chips button{padding:6px 10px;border-radius:16px;border:1px solid var(--line);background:var(--surface2);color:var(--text-sec);font-size:12.5px;font-weight:600;cursor:pointer;}
+.cad-chips button.on{border-color:var(--accent);color:var(--text);background:color-mix(in srgb,var(--accent) 16%,var(--surface2));}
+@media(min-width:1000px){ .cad-grid{display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:start;} }
 </style>
 </head>
 <body>
@@ -431,10 +486,12 @@ body{
         <div class="paste-tags" id="pasteTags"></div>
       </div>
 
-      <button class="btn-primary" id="sortBtn" onclick="sortear()" style="margin-top:6px;">⚽ Sortear times</button>
+      <button class="btn-primary" id="sortBtn" onclick="sortear()" style="margin-top:6px;">🧠 Sortear com o Claudeto</button>
+      <button class="btn-sec" id="sortRapidoBtn" onclick="sortearRapido()">⚡ Sorteio rápido (sem IA, na hora)</button>
       </div><!-- /config-col -->
 
       <div id="results" class="results-col" style="display:none;">
+        <div id="sorteioBox"></div>
         <div class="result-actions">
           <button class="act primary" onclick="gerarImagem()">📸 <span>Compartilhar</span></button>
           <button class="act" id="editBtn" onclick="toggleEdit()">✏️ <span>Ajustar</span></button>
@@ -442,7 +499,7 @@ body{
           <button class="act" id="claudetoBtn" onclick="pedirClaudeto()">🧠 <span>Claudeto</span></button>
           <button class="act" onclick="sortear()">↺ <span>Novo</span></button>
         </div>
-        <div class="warn-box" id="warnBox">⚠️ Triângulo da Discórdia detectado — distribuído entre os times.</div>
+        <div class="warn-box" id="warnBox"></div>
         <div class="edit-bar" id="editBar"><span id="editBarTxt">Modo ajuste — toque um jogador e depois o alvo.</span><button onclick="toggleEdit()">OK</button></div>
 
         <div class="lbl">Resultado</div>
@@ -464,7 +521,7 @@ body{
         </div>
 
         <div id="rodizioWrap" style="display:none;">
-          <div class="lbl">Rodízio · joga duas, descansa uma</div>
+          <div class="lbl" id="rodizioLbl">Rodízio · joga duas, descansa uma</div>
           <div class="rodizio" id="rodizio"></div>
         </div>
       </div><!-- /results-col -->
@@ -500,6 +557,26 @@ body{
           </div>
         </div>
         <div class="chem-card" id="chemCard"></div>
+      </div>
+    </section>
+
+    <!-- ═══ CADASTRO (jogadores e regras, guardados no servidor) ═══ -->
+    <section class="view" id="tab-cadastro">
+      <div class="page-title">Cadastro</div>
+      <div class="cad-aviso" id="cadAviso"></div>
+      <div class="cad-grid">
+        <div class="cad-sec">
+          <div class="cad-head"><div class="lbl">Jogadores</div><button class="act primary" onclick="cadNovo()">＋ <span>Novo jogador</span></button></div>
+          <input class="search" id="cadBusca" placeholder="Buscar jogador…" oninput="cad.busca=this.value;renderCadJog()">
+          <div class="filters" id="cadFiltros"></div>
+          <div id="cadNovoBox"></div>
+          <div id="cadJog"></div>
+        </div>
+        <div class="cad-sec">
+          <div class="cad-head"><div class="lbl">Regras de escolha</div><button class="act primary" onclick="regraNova()">＋ <span>Nova regra</span></button></div>
+          <div id="cadRegraForm"></div>
+          <div id="cadRegras"></div>
+        </div>
       </div>
     </section>
 
@@ -597,9 +674,11 @@ const FALLBACK_PLAYERS = [
 // Live data — starts as fallback, overwritten by fetch if successful
 let PLAYERS = FALLBACK_PLAYERS.map((p,i)=>({...p, id:i}));
 
-const DISCORDIA  = ["Oscar","Renatimão","Carlos","Gerson"];
-const TEAM_NAMES = ["Time Verde","Time Amarelo","Time Azul"];
-const TEAM_VARS  = ["--verde","--amarelo","--azul"];
+// Regras de escolha: vêm do servidor (/api/fut/regras; editáveis na aba Cadastro). Esta lista é só a reserva se o servidor não responder.
+let REGRAS = [{id:'r-discordia',tipo:'separar',nome:'Triângulo da Discórdia',jogadores:["Oscar","Renatimão","Carlos","Gerson"],max:2,texto:'No máximo 2 deles no mesmo time.',ativa:true}];
+let ELENCO = null;   // cadastro completo do servidor (inclui arquivados); null = usando a lista reserva da página
+const TEAM_NAMES = ["Time Verde","Time Amarelo","Time Azul","Time Vermelho","Time Roxo","Time Rosa"];
+const TEAM_VARS  = ["--verde","--amarelo","--azul","--vermelho","--roxo","--rosa"];
 
 const CHEM_DATA = {
   "Ado|Amauri":0.39,
@@ -1354,7 +1433,7 @@ const state = {
   numTeams:3, teamSizes:[5,5,5],
   selected:new Set(PLAYERS.filter(p=>p.freq).map(p=>p.id)),
   mode:'select', guestCount:0, guests:[],
-  lastTeams:null, lastRodizio:null, discordia:false,
+  lastTeams:null, lastRodizio:null, alertas:[],
   editMode:false, tapSource:null,
   filter:'todos', search:'', expandedId:null,
   chemSel:0,
@@ -1367,51 +1446,64 @@ function avgAttrs(p){ const k=['ataque','defesa','vel','passe','chute','resist']
 function esc(s){ return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
 function norm(s){return s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9 ]/g,'').trim();}
 
-function algo(pool, sizes){
-  const ATTRS=['ataque','defesa','vel','passe','chute','resist'];
-  const discordiaActive = DISCORDIA.filter(n=>pool.some(p=>p.nome===n)).length>=3;
-  const notaAvg = t => t.reduce((s,p)=>s+p.nota,0)/t.length;
-  const teamAvg = (t,k) => t.reduce((s,p)=>s+(p[k]||0),0)/t.length;
-
-  // Objetivo (menor = melhor): equilíbrio de nota (peso alto) + atributos (peso leve)
-  // + penalidades (regra do gol e triângulo da discórdia)
-  function score(teams){
-    const notas = teams.map(notaAvg);
-    let s = (Math.max(...notas)-Math.min(...notas))*10;
-    for(const k of ATTRS){ const v=teams.map(t=>teamAvg(t,k)); s += (Math.max(...v)-Math.min(...v))*0.6; }
-    for(let i=0;i<numTimes;i++){ if(sizes[i]>=6){ const g=teams[i].filter(p=>p.gol).length; if(g<4) s += (4-g)*50; } }
-    if(discordiaActive){ for(const t of teams){ if(DISCORDIA.filter(n=>t.some(p=>p.nome===n)).length>=3) s += 100; } }
-    return s;
+// Regras obrigatórias (separar/juntar). As "livres" são só para o Claudeto.
+function regrasDuras(){ return REGRAS.filter(r=>r.ativa!==false && (r.tipo==='separar'||r.tipo==='juntar')); }
+// Avisos sobre times prontos (depois de ajustes à mão, trocas, saves...)
+function alertasTimes(teams){
+  const out=[], nm=i=>TEAM_NAMES[i]||('Time '+(i+1));
+  teams.forEach((t,i)=>{ const g=t.filter(p=>p.gol).length; if(t.length>=6&&g<4) out.push(`${nm(i)} tem só ${g} que vão ao gol (precisa de 4)`); });
+  const cq=teams.map(t=>t.filter(p=>p.notaGR===5).length); if(Math.max(...cq)-Math.min(...cq)>1) out.push('Craques concentrados ('+cq.join('/')+')');
+  for(const r of regrasDuras()){
+    if(r.tipo==='separar') teams.forEach((t,i)=>{ const c=t.filter(p=>r.jogadores.includes(p.nome)).length; if(c>(r.max||1)) out.push(`${r.nome}: ${c} no ${nm(i)}`); });
+    else { const u=new Set(); teams.forEach((t,i)=>{ if(t.some(p=>r.jogadores.includes(p.nome))) u.add(i); }); if(u.size>1) out.push(`${r.nome}: ficaram separados`); }
   }
+  return out;
+}
+// Mesma pontuação do servidor (fut-api/processar.py, score): menor = mais equilibrado.
+function scoreTimes(teams, regras){
+  const ATTRS=['ataque','defesa','vel','passe','chute','resist'];
+  const media=(t,k)=>t.reduce((s,p)=>s+(p[k]||0),0)/t.length;
+  const notas=teams.map(t=>media(t,'nota'));
+  let s=(Math.max(...notas)-Math.min(...notas))*10;
+  for(const k of ATTRS){ const v=teams.map(t=>media(t,k)); s+=(Math.max(...v)-Math.min(...v))*0.6; }
+  for(const t of teams){ if(t.length>=6){ const g=t.filter(p=>p.gol).length; if(g<4) s+=(4-g)*50; } }
+  const cq=teams.map(t=>t.filter(p=>p.notaGR===5).length); if(Math.max(...cq)-Math.min(...cq)>1) s+=(Math.max(...cq)-Math.min(...cq)-1)*100;
+  for(const r of regras){
+    if(r.tipo==='separar'){ for(const t of teams){ const c=t.filter(p=>r.jogadores.includes(p.nome)).length; if(c>(r.max||1)) s+=100*(c-(r.max||1)); } }
+    else { let u=0; for(const t of teams) if(t.some(p=>r.jogadores.includes(p.nome))) u++; if(u>1) s+=100*(u-1); }
+  }
+  return s;
+}
+function algo(pool, sizes, nCand=0){
+  const N=sizes.length, regras=regrasDuras(), score=teams=>scoreTimes(teams,regras);
 
-  // Distribuição inicial: 1 craque por time (round-robin) + snake draft do resto por nota
+  // Distribuição inicial: craques espalhados (round-robin) + snake draft do resto por nota
   function buildInitial(){
     const craques = shuffle(pool.filter(p=>p.notaGR===5));
     const others  = shuffle(pool.filter(p=>p.notaGR!==5)).sort((a,b)=>b.nota-a.nota);
-    const teams   = Array.from({length:numTimes},()=>[]);
-    const order   = shuffle([...Array(numTimes).keys()]);
+    const teams   = Array.from({length:N},()=>[]);
+    const order   = shuffle([...Array(N).keys()]);
     let ci=0;
-    craques.forEach(p=>{ let a=0; let t=order[ci%numTimes];
-      while(teams[t].length>=sizes[t] && a<numTimes){ ci++; t=order[ci%numTimes]; a++; }
+    craques.forEach(p=>{ let a=0; let t=order[ci%N];
+      while(teams[t].length>=sizes[t] && a<N){ ci++; t=order[ci%N]; a++; }
       if(teams[t].length<sizes[t]) teams[t].push(p); ci++; });
     const slots = teams.map((t,i)=>sizes[i]-t.length);
     let dir=1, cur=0;
     for(const p of others){
-      let a=0; while(slots[cur]<=0 && a<numTimes*2){ cur+=dir; if(cur<0){cur=0;dir=1;} if(cur>=numTimes){cur=numTimes-1;dir=-1;} a++; }
+      let a=0; while(slots[cur]<=0 && a<N*2){ cur+=dir; if(cur<0){cur=0;dir=1;} if(cur>=N){cur=N-1;dir=-1;} a++; }
       if(slots[cur]>0){ teams[cur].push(p); slots[cur]--; }
-      cur+=dir; if(cur<0){cur=0;dir=1;} if(cur>=numTimes){cur=numTimes-1;dir=-1;}
+      cur+=dir; if(cur<0){cur=0;dir=1;} if(cur>=N){cur=N-1;dir=-1;}
     }
     return teams;
   }
 
-  // Busca local: troca jogadores entre times enquanto reduzir o score.
-  // Craques NÃO são trocados (mantém 1 por time). Só troca jogadores de linha.
+  // Busca local: troca jogadores entre times enquanto reduzir o score. Craques não são trocados.
   function optimize(teams){
     let sc=score(teams), improved=true, guard=0;
     while(improved && guard++<200){
       improved=false;
       let bestGain=1e-9, best=null;
-      for(let a=0;a<numTimes;a++) for(let b=a+1;b<numTimes;b++){
+      for(let a=0;a<N;a++) for(let b=a+1;b<N;b++){
         for(let i=0;i<teams[a].length;i++){
           if(teams[a][i].notaGR===5) continue;
           for(let j=0;j<teams[b].length;j++){
@@ -1429,23 +1521,19 @@ function algo(pool, sizes){
     return sc;
   }
 
-  // Roda várias vezes; entre as soluções BEM equilibradas, escolhe UMA ao acaso
-  // (garante equilíbrio + variedade entre sorteios).
+  // Roda várias vezes; entre as soluções BEM equilibradas, escolhe UMA ao acaso (equilíbrio + variedade).
   const results=[];
-  const RESTARTS=30;
-  for(let r=0;r<RESTARTS;r++){
-    const teams=buildInitial();
-    const sc=optimize(teams);
-    results.push({teams, sc});
-  }
-  const minScore=Math.min(...results.map(r=>r.sc));
+  const RESTARTS=N>=5?24:30;
+  for(let r=0;r<RESTARTS;r++){ const teams=buildInitial(); const sc=optimize(teams); results.push({teams, sc}); }
+  results.sort((a,b)=>a.sc-b.sc);
   const TOL=4; // ~0.4 de diferença de nota média ainda conta como "bem equilibrado"
-  const good=results.filter(r=>r.sc<=minScore+TOL);
-  let best=good[0|Math.random()*good.length].teams;
-
-  const discordiaTriggered = discordiaActive && best.some(t=>DISCORDIA.filter(n=>t.some(p=>p.nome===n)).length>=3);
-  best = best.map(t=>[...t].sort((a,b)=>b.nota-a.nota));
-  return {teams:best, discordiaTriggered};
+  const good=results.filter(r=>r.sc<=results[0].sc+TOL);
+  const best=good[0|Math.random()*good.length].teams.map(t=>[...t].sort((a,b)=>b.nota-a.nota));
+  // Sugestões para o Claudeto: as melhores divisões diferentes entre si
+  const candidatos=[], vistos=new Set();
+  for(const r of results){ if(candidatos.length>=nCand) break;
+    const sig=r.teams.map(t=>t.map(p=>p.nome).sort().join(',')).sort().join('|'); if(vistos.has(sig)) continue; vistos.add(sig); candidatos.push(r.teams); }
+  return {teams:best, alertas:alertasTimes(best), candidatos};
 }
 
 function getChem(a,b){ const key=[a,b].sort().join("|"); return CHEM_DATA[key] ?? 0.5; }
@@ -1474,6 +1562,7 @@ const TABS = [
   {k:'sorteio', ic:'⚽', l:'Sorteio'},
   {k:'elenco', ic:'👥', l:'Elenco'},
   {k:'interacoes', ic:'🔗', l:'Interações'},
+  {k:'cadastro', ic:'📝', l:'Cadastro'},
   {k:'salvos', ic:'🗂️', l:'Salvos'},
 ];
 function renderTabs(){
@@ -1492,18 +1581,19 @@ function go(tab){
   if(tab==='elenco') renderElenco();
   if(tab==='interacoes') renderChem();
   if(tab==='salvos') buildSalvos();
+  if(tab==='cadastro') renderCadastro();
 }
 
 // ═══════════════════════════════════════════
 // SORTEIO — CONFIG
 // ═══════════════════════════════════════════
 function renderNumTeams(){
-  document.getElementById('numTeamsSeg').innerHTML = [2,3].map(n=>
-    `<button aria-pressed="${n===state.numTeams}" onclick="setNumTeams(${n})">${n} times</button>`).join('');
+  document.getElementById('numTeamsSeg').innerHTML = [2,3,4,5,6].map(n=>
+    `<button aria-pressed="${n===state.numTeams}" onclick="setNumTeams(${n})">${n}</button>`).join('');
 }
 function setNumTeams(n){
   state.numTeams = n;
-  state.teamSizes = n===2 ? [5,5] : [5,5,5];
+  state.teamSizes = Array.from({length:n},(_,i)=>state.teamSizes[i]||5);
   renderNumTeams(); renderSizeRows(); updateSelCount();
 }
 function renderSizeRows(){
@@ -1606,18 +1696,80 @@ function updateSelCount(){
 // ═══════════════════════════════════════════
 // SORTEIO — EXECUTAR
 // ═══════════════════════════════════════════
-function sortear(userAction=true){
-  numTimes = state.numTeams;
+function prepararSorteio(){
   const sizes=state.teamSizes.slice(0,state.numTeams);
   const needed=sizes.reduce((a,b)=>a+b,0);
   const pool=getPool().slice(0,needed);
-  if(pool.length<needed){ toast(`Selecione ${needed} jogadores`); return; }
-  const r=algo(pool,sizes);
-  state.lastTeams=r.teams; state.discordia=r.discordiaTriggered; state.lastRodizio=null;
-  const cb=document.getElementById('claudetoBox'); if(cb) cb.innerHTML='';
-  state.editMode=false;
+  if(pool.length<needed){ toast(`Selecione ${needed} jogadores`); return null; }
+  const vistos=new Set(PLAYERS.filter(p=>pool.includes(p)).map(p=>p.nome));   // convidado com nome igual ao de um jogador ganha número
+  pool.forEach(p=>{ if(!p.isGuest) return; let n=p.nome,k=2; while(vistos.has(n)) n=p.nome+' '+(k++); p.nome=n; vistos.add(n); });
+  numTimes=sizes.length;
+  return {pool,sizes};
+}
+function aplicarTimes(teams){
+  state.lastTeams=teams.map(t=>[...t].sort((a,b)=>b.nota-a.nota)); state.lastRodizio=null; state.editMode=false;
+  const eb=document.getElementById('editBar'); if(eb) eb.classList.remove('show');
+  const bt=document.getElementById('editBtn'); if(bt){ bt.classList.remove('primary'); bt.innerHTML='✏️ <span>Ajustar</span>'; }
+  document.getElementById('results').classList.remove('esperando'); document.getElementById('sorteioBox').innerHTML='';
   renderResult();
-  if(userAction && window.innerWidth<1000) document.getElementById('results').scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+function rolarResultado(){ if(window.innerWidth<1000) document.getElementById('results').scrollIntoView({behavior:'smooth',block:'nearest'}); }
+let sorteioRun=0;
+function sortearRapido(){
+  sorteioRun++; claudetoRun++;
+  const s=prepararSorteio(); if(!s) return;
+  aplicarTimes(algo(s.pool,s.sizes).teams);
+  document.getElementById('claudetoBox').innerHTML='<div class="lbl">Sorteio rápido</div><div class="panel" style="color:var(--text-sec);font-size:13.5px">⚡ Times montados pelo computador, sem a IA. Toque em 🧠 Claudeto para a opinião dele.</div>';
+  rolarResultado();
+}
+function quimicaDoPool(pool){
+  const q={}; for(let i=0;i<pool.length;i++) for(let j=i+1;j<pool.length;j++){ const c=getChem(pool[i].nome,pool[j].nome); if(c>=0.62||c<0.38) q[[pool[i].nome,pool[j].nome].sort().join('|')]=+c.toFixed(2); }
+  return q;
+}
+async function sortear(){
+  const s=prepararSorteio(); if(!s) return;
+  const my=++sorteioRun; claudetoRun++;
+  const local=algo(s.pool,s.sizes,6);   // sugestões do computador (e reserva, se a IA falhar)
+  const res=document.getElementById('results'), box=document.getElementById('sorteioBox');
+  res.style.display='block'; res.classList.add('esperando'); document.getElementById('claudetoBox').innerHTML='';
+  const t0=Date.now();
+  box.innerHTML='<div class="lbl">Claudeto Ancelotti</div><div class="panel"><b><span class="spin"></span>O Claudeto está montando os times… <span id="sorteioSeg"></span></b><div style="color:var(--text-sec);font-size:13px;margin-top:6px;line-height:1.45">Ele recebe as sugestões do computador e pesa química, posições, veteranos e as regras do Cadastro. Leva de 30 segundos a 1 minuto e meio.</div><button class="btn-sec" onclick="usarLocal()">⚡ Não quero esperar: usar o sorteio rápido</button></div>';
+  rolarResultado();
+  const relogio=setInterval(()=>{ const e=document.getElementById('sorteioSeg'); if(my!==sorteioRun||!e){ clearInterval(relogio); return; } e.textContent='('+Math.round((Date.now()-t0)/1000)+' s)'; },1000);
+  window.usarLocal=()=>{ if(my!==sorteioRun) return; sorteioRun++; aplicarTimes(local.teams);
+    document.getElementById('claudetoBox').innerHTML='<div class="lbl">Sorteio rápido</div><div class="panel" style="color:var(--text-sec);font-size:13.5px">⚡ Times montados pelo computador. O pedido ao Claudeto foi cancelado.</div>'; };
+  const reserva=(msg)=>{ if(my!==sorteioRun) return; sorteioRun++; aplicarTimes(local.teams);
+    document.getElementById('claudetoBox').innerHTML='<div class="lbl">Sorteio do computador</div><div class="panel"><div style="color:var(--text-sec);font-size:13.5px;line-height:1.45">'+esc(msg)+' Usei o sorteio do computador (equilibrado na nota).'+(location.hostname.indexOf('gr10.com.br')<0?' O Claudeto só funciona dentro de gr10.com.br/fut.':'')+'</div><button class="act primary" style="margin-top:10px" onclick="sortear()">🧠 Tentar com o Claudeto de novo</button></div>'; };
+  try{
+    const body={jogadores:s.pool.map(p=>({nome:p.nome,posicao:p.posicao,nota:p.nota,gol:!!p.gol,notaGR:p.notaGR||3,velho:!!p.velho,isGuest:!!p.isGuest,ataque:p.ataque||0,defesa:p.defesa||0,vel:p.vel||0,passe:p.passe||0,chute:p.chute||0,resist:p.resist||0})),
+      tamanhos:s.sizes, nomes:s.sizes.map((_,i)=>TEAM_NAMES[i]), candidatos:local.candidatos.map(c=>c.map(t=>t.map(p=>p.nome))), quimica:quimicaDoPool(s.pool)};
+    let r,j; try{ r=await fetch('/api/fut/sorteio',{method:'POST',credentials:'same-origin',headers:{'content-type':'application/json'},body:JSON.stringify(body)}); j=await r.json(); }
+    catch(e){ return reserva('Não consegui falar com o servidor (a sessão pode ter expirado: recarregue a página).'); }
+    if(!r.ok) return reserva(j.erro||('Erro '+r.status+'.'));
+    let out=null, fails=0;
+    for(let k=0;k<90&&my===sorteioRun;k++){
+      await new Promise(o=>setTimeout(o,2500));
+      try{ const q=await fetch('/api/fut/claudeto/'+j.id,{credentials:'same-origin',cache:'no-store'}); out=await q.json(); fails=0; if(out.status==='pronto'||out.status==='erro') break; }
+      catch(e){ if(++fails>=8) return reserva('A conexão caiu enquanto o Claudeto pensava.'); }
+    }
+    if(my!==sorteioRun) return;
+    if(!out||out.status!=='pronto'||!Array.isArray(out.times)) return reserva((out&&out.erro)||'O Claudeto demorou demais.');
+    const porNome=new Map(s.pool.map(p=>[p.nome,p]));
+    const teams=out.times.map(t=>t.map(n=>porNome.get(n)));
+    if(teams.some(t=>t.some(p=>!p))||teams.flat().length!==s.pool.length) return reserva('O Claudeto devolveu times que não batem com a lista.');
+    sorteioRun++; aplicarTimes(teams); renderSorteioIA(out);
+  }catch(e){ reserva('Algo deu errado: '+(e&&e.message||'falha')+'.'); }
+}
+function renderSorteioIA(o){
+  const ia=o.origem!=='computador', f=o.fatos||{}, dn=v=>(+v).toFixed(2).replace('.',',');
+  let h='<div class="lbl">Claudeto Ancelotti</div><div class="panel">';
+  h+='<span class="origem '+(ia?'ia':'pc')+'">'+(o.origem==='claudeto'?'🧠 Times do Claudeto':o.origem==='claudeto_ajustado'?'🧠 Claudeto + ajuste do código':'Sorteio do computador')+'</span>';
+  if(o.analise) h+='<div style="line-height:1.5">'+esc(o.analise)+'</div>';
+  if(o.destaques&&o.destaques.length) h+='<ul style="margin:10px 0 0;padding-left:18px;line-height:1.5">'+o.destaques.map(d=>'<li>'+esc(d)+'</li>').join('')+'</ul>';
+  if(o.rodizio) h+='<div style="margin-top:10px;color:var(--text-sec);font-size:13.5px">🔁 '+esc(o.rodizio)+'</div>';
+  if(o.nota_codigo) h+='<div style="margin-top:10px;color:var(--text-sec);font-size:13px">ℹ️ '+esc(o.nota_codigo)+'</div>';
+  if(f.diferenca_nota!=null) h+='<div style="margin-top:10px;color:var(--text-weak);font-size:12.5px">Conferido pelo código: diferença de nota média entre os times '+dn(f.diferenca_nota)+' (a melhor do computador: '+dn(f.diferenca_nota_computador)+').</div>';
+  document.getElementById('claudetoBox').innerHTML=h+'</div>';
 }
 
 function playerTag(p){
@@ -1628,7 +1780,7 @@ function playerTag(p){
 }
 function renderResult(){
   document.getElementById('results').style.display='block';
-  document.getElementById('warnBox').classList.toggle('show', state.discordia);
+  state.alertas=alertasTimes(state.lastTeams); const wb=document.getElementById('warnBox'); wb.classList.toggle('show', state.alertas.length>0); wb.textContent='⚠️ '+state.alertas.join(' · ');
   const teams=state.lastTeams;
   document.getElementById('teams').innerHTML = teams.map((team,ti)=>{
     const soma=team.reduce((s,p)=>s+p.nota,0).toFixed(1);
@@ -1666,7 +1818,7 @@ function claudetoPayload(){
   const teams=state.lastTeams, quim={};
   teams.forEach(t=>{ for(let i=0;i<t.length;i++) for(let j=i+1;j<t.length;j++){ const c=getChem(t[i].nome,t[j].nome); if(c>=0.62||c<0.38) quim[[t[i].nome,t[j].nome].sort().join('|')]=+c.toFixed(2); } });
   return {times:teams.map(t=>t.map(p=>({nome:p.nome,posicao:p.posicao,nota:p.nota,gol:!!p.gol,notaGR:p.notaGR||0,velho:!!p.velho,isGuest:!!p.isGuest,ataque:p.ataque||0,defesa:p.defesa||0,vel:p.vel||0,passe:p.passe||0,chute:p.chute||0,resist:p.resist||0}))),
-    nomes:teams.map((t,i)=>TEAM_NAMES[i]||('Time '+(i+1))), modo:teams.length+' times de '+teams.map(t=>t.length).join('/'), discordia:!!state.discordia, quimica:quim};
+    nomes:teams.map((t,i)=>TEAM_NAMES[i]||('Time '+(i+1))), modo:teams.length+' times de '+teams.map(t=>t.length).join('/'), quimica:quim};
 }
 let claudetoRun=0;
 async function pedirClaudeto(){
@@ -1730,15 +1882,26 @@ function renderRadar(){
 
 // ── Rodízio ──
 function renderRodizio(){
-  const wrap=document.getElementById('rodizioWrap');
-  if(state.numTeams!==3){ wrap.style.display='none'; return; }
+  const wrap=document.getElementById('rodizioWrap'), n=state.lastTeams?state.lastTeams.length:state.numTeams, N=TEAM_NAMES;
+  if(n<3){ wrap.style.display='none'; return; }
   wrap.style.display='block';
-  if(!state.lastRodizio){ const [a,b,f]=shuffle([0,1,2]); state.lastRodizio={a,b,f}; }
-  const {a,b,f}=state.lastRodizio, N=TEAM_NAMES;
-  document.getElementById('rodizio').innerHTML=`
+  if(n===3){
+    document.getElementById('rodizioLbl').textContent='Rodízio · joga duas, descansa uma';
+    if(!state.lastRodizio||state.lastRodizio.a==null){ const [a,b,f]=shuffle([0,1,2]); state.lastRodizio={a,b,f}; }
+    const {a,b,f}=state.lastRodizio;
+    document.getElementById('rodizio').innerHTML=`
     <div class="game"><span class="gn">Jogo 1</span><span class="gm">${N[a]} <span class="vs">vs</span> ${N[b]}</span><span class="rest">descansa: ${N[f].replace('Time ','')}</span></div>
     <div class="game"><span class="gn">Jogo 2</span><span class="gm">Venc. J1 <span class="vs">vs</span> ${N[f]}</span><span class="rest">perdedor descansa</span></div>
     <div class="game"><span class="gn">Jogo 3</span><span class="gm">Venc. J2 <span class="vs">vs</span> Perd. J1</span><span class="rest">ciclo repete</span></div>`;
+    return;
+  }
+  document.getElementById('rodizioLbl').textContent='Rodízio · quem ganha fica';
+  if(!state.lastRodizio||!Array.isArray(state.lastRodizio.ordem)||state.lastRodizio.ordem.length!==n) state.lastRodizio={ordem:shuffle([...Array(n).keys()])};
+  const o=state.lastRodizio.ordem, nm=i=>N[i].replace('Time ','');
+  document.getElementById('rodizio').innerHTML=`
+    <div class="game"><span class="gn">Jogo 1</span><span class="gm">${N[o[0]]} <span class="vs">vs</span> ${N[o[1]]}</span><span class="rest">fila: ${o.slice(2).map(nm).join(', ')}</span></div>
+    <div class="game"><span class="gn">Jogo 2</span><span class="gm">Venc. J1 <span class="vs">vs</span> ${N[o[2]]}</span><span class="rest">perdedor vai para o fim da fila</span></div>
+    <div class="game"><span class="gn">Depois</span><span class="gm">Quem ganha fica</span><span class="rest">entra o próximo da fila</span></div>`;
 }
 
 // ═══════════════════════════════════════════
@@ -1932,7 +2095,7 @@ function confirmSave(){
   if(!state.lastTeams)return;
   const gameDate=document.getElementById('saveDate').value||todayLocal();
   const rec={id:Date.now()+'-'+Math.random().toString(36).slice(2,7),gameDate,savedAt:new Date().toISOString(),
-    numTeams:state.numTeams,teams:state.lastTeams.map(t=>t.map(p=>({...p}))),rodizio:state.numTeams===3?{...state.lastRodizio}:null};
+    numTeams:state.numTeams,teams:state.lastTeams.map(t=>t.map(p=>({...p}))),rodizio:state.lastRodizio?JSON.parse(JSON.stringify(state.lastRodizio)):null};
   const saves=loadSaves(); saves.unshift(rec);
   if(!persistSaves(saves))return;
   closeSaveModal(); toast('💾 Times salvos!');
@@ -1960,7 +2123,8 @@ function buildSalvos(){
 }
 function viewSave(id){
   const s=loadSaves().find(x=>x.id===id); if(!s){toast('Save não encontrado');return;}
-  state.numTeams=s.numTeams; numTimes=s.numTeams; state.lastTeams=s.teams; state.lastRodizio=s.rodizio||null; state.discordia=false; state.editMode=false;
+  state.numTeams=s.numTeams; numTimes=s.numTeams; state.teamSizes=s.teams.map(t=>t.length); state.lastTeams=s.teams; state.lastRodizio=s.rodizio||null; state.editMode=false;
+  document.getElementById('results').classList.remove('esperando'); document.getElementById('sorteioBox').innerHTML=''; document.getElementById('claudetoBox').innerHTML='';
   renderNumTeams(); renderSizeRows();
   go('sorteio'); renderResult();
   if(window.innerWidth<1000) document.getElementById('results').scrollIntoView({behavior:'smooth',block:'nearest'});
@@ -2014,6 +2178,174 @@ function wppText(){
 document.getElementById('shareOverlay').addEventListener('click',e=>{if(e.target.id==='shareOverlay')closeShare();});
 
 // ═══════════════════════════════════════════
+// CADASTRO: jogadores (notas, frequente/eventual, novos) e regras de escolha. Fica no servidor (fut-api), atrás do login.
+// ═══════════════════════════════════════════
+const ATR6=[['ataque','Ataque'],['defesa','Defesa'],['vel','Velocidade'],['passe','Passe'],['chute','Chute'],['resist','Resistência']];
+const cad={filtro:'ativos', busca:'', aberto:null, rasc:null, regra:null, salvando:false};
+function montarPlayers(lista){ PLAYERS=lista.filter(p=>p.ativo!==false).map((p,i)=>({...p, velocidade:p.vel, id:i})); }
+function elencoBase(){ return ELENCO ? ELENCO.jogadores : PLAYERS.map(({id,velocidade,...p})=>({...p, ativo:true})); }
+async function carregarServidor(){
+  const op={credentials:'same-origin',cache:'no-store'};
+  try{
+    const [e,r]=await Promise.all([fetch('/api/fut/elenco',op), fetch('/api/fut/regras',op)]);
+    if(e.ok){ const d=await e.json(); if(Array.isArray(d.jogadores)&&d.jogadores.length){ ELENCO=d; montarPlayers(d.jogadores); state.selected=new Set(PLAYERS.filter(p=>p.freq).map(p=>p.id)); } }
+    if(r.ok){ const d=await r.json(); if(Array.isArray(d.regras)) REGRAS=d.regras; }
+  }catch(err){ /* fora do gr10 (Netlify, arquivo): segue com a lista da página */ }
+  renderChips(); updateSelCount();
+  if(state.tab==='elenco') renderElenco();
+  if(state.tab==='cadastro') renderCadastro();
+}
+async function cadPut(url, body){
+  const r=await fetch(url,{method:'PUT',credentials:'same-origin',headers:{'content-type':'application/json'},body:JSON.stringify(body)});
+  let j={}; try{ j=await r.json(); }catch(e){}
+  if(!r.ok) throw new Error(j.erro||('Erro '+r.status));
+  return j;
+}
+function renderCadastro(){
+  const av=document.getElementById('cadAviso');
+  av.classList.toggle('show', !ELENCO);
+  av.textContent='O cadastro só funciona dentro de gr10.com.br/fut, com login. Aqui você só consegue ver.';
+  renderCadJog(); renderRegras();
+}
+// ── Jogadores ──
+function renderCadFiltros(){
+  const F=[['ativos','Todos'],['freq','⭐ Frequentes'],['ev','Eventuais'],['arq','Arquivados']];
+  document.getElementById('cadFiltros').innerHTML=F.map(([k,l])=>`<button aria-pressed="${k===cad.filtro}" onclick="cad.filtro='${k}';renderCadJog()">${l}</button>`).join('');
+}
+function renderCadJog(){
+  renderCadFiltros();
+  const q=norm(cad.busca||''), base=elencoBase();
+  const lista=base.map((p,i)=>({p,i})).filter(({p})=>{
+    const at=p.ativo!==false;
+    if(cad.filtro==='arq'){ if(at) return false; } else { if(!at) return false; if(cad.filtro==='freq'&&!p.freq) return false; if(cad.filtro==='ev'&&p.freq) return false; }
+    return !q||norm(p.nome).includes(q);
+  }).sort((a,b)=>a.p.nome.localeCompare(b.p.nome,'pt-BR'));
+  document.getElementById('cadNovoBox').innerHTML = cad.aberto==='novo' ? editorJogador() : '';
+  document.getElementById('cadJog').innerHTML = lista.length ? lista.map(({p,i})=>cad.aberto===i ? editorJogador() : `
+    <div class="cad-row ${p.ativo===false?'off':''}" onclick="cadAbrir(${i})">
+      <span class="${notaClass(p.nota)}">${nd(p.nota)}</span>
+      <div class="info"><b>${esc(p.nome)}</b><span>${esc(p.posicao)}${p.notaGR===5?' · craque':''}${p.gol?' · 🧤':''}${p.velho?' · veterano':''}</span></div>
+      <span class="tagf ${p.ativo===false?'arq':p.freq?'freq':'ev'}">${p.ativo===false?'Arquivado':p.freq?'Frequente':'Eventual'}</span>
+    </div>`).join('') : '<div style="color:var(--text-weak);font-size:13px;padding:10px 2px">Ninguém nesta lista.</div>';
+}
+function cadAbrir(i){ if(cad.salvando) return; cad.aberto=i; cad.rasc=JSON.parse(JSON.stringify(elencoBase()[i])); renderCadJog(); }
+function cadNovo(){
+  if(!ELENCO){ toast('Só dentro de gr10.com.br/fut'); return; }
+  cad.aberto='novo'; cad.rasc={nome:'',posicao:'Meio',nota:3,notaGR:3,gol:false,velho:false,freq:false,ativo:true,ataque:3,defesa:3,vel:3,passe:3,chute:3,resist:3};
+  cad.filtro='ativos'; renderCadJog(); document.getElementById('cadNovoBox').scrollIntoView({behavior:'smooth',block:'start'});
+}
+function cadFechar(){ cad.aberto=null; cad.rasc=null; renderCadJog(); }
+function rSet(k,v){ cad.rasc[k]=v; renderCadJog(); }
+function rSlide(k,v,lid){ cad.rasc[k]=+v; const e=document.getElementById(lid); if(e) e.textContent=k==='nota'?(+v).toFixed(1).replace('.',','):v; const m=document.getElementById('rMedia'); if(m) m.textContent=avgAttrs(cad.rasc).toFixed(1).replace('.',','); }
+function editorJogador(){
+  const r=cad.rasc, novo=cad.aberto==='novo', ro=!ELENCO?'disabled':'';
+  const seg=(k,ops)=>`<div class="gtogs">${ops.map(([v,l])=>`<button class="${r[k]===v?'on':''}" onclick="rSet('${k}',${JSON.stringify(v).replace(/"/g,'&quot;')})" ${ro}>${l}</button>`).join('')}</div>`;
+  const sl=(k,l,min,max,st)=>`<div class="grng"><label>${l}</label><input type="range" min="${min}" max="${max}" step="${st}" value="${r[k]}" oninput="rSlide('${k}',this.value,'rv_${k}')" ${ro}><b id="rv_${k}">${k==='nota'?(+r[k]).toFixed(1).replace('.',','):r[k]}</b></div>`;
+  return `<div class="cad-ed" onclick="event.stopPropagation()">
+    <div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:15px">${novo?'Novo jogador':esc(r.nome)}</b><button class="act" style="flex:0 0 auto;padding:6px 10px" onclick="cadFechar()">✕</button></div>
+    ${novo?`<div class="cl">Nome</div><input type="text" maxlength="30" value="${esc(r.nome)}" oninput="cad.rasc.nome=this.value" placeholder="Como o pessoal chama">`:''}
+    <div class="cl">Frequência</div>${seg('freq',[[true,'⭐ Frequente'],[false,'Eventual']])}
+    <div class="cl">Posição</div>${seg('posicao',[['Ataque','🎯 Ataque'],['Meio','🧠 Meio'],['Defesa','🛡️ Defesa']])}
+    <div class="cl">Nota geral (a mais importante no equilíbrio)</div>${sl('nota','Nota',0,5,0.1)}
+    <div class="hint">Média dos atributos abaixo: <b id="rMedia">${avgAttrs(r).toFixed(1).replace('.',',')}</b> (só referência; a nota geral é a que vale).</div>
+    <div class="cl">Nível (5 = craque: os craques ficam em times diferentes)</div>${seg('notaGR',[[1,'1'],[2,'2'],[3,'3'],[4,'4'],[5,'5 ⭐']])}
+    <div class="cl">Atributos (1 a 5)</div>${ATR6.map(([k,l])=>sl(k,l,1,5,1)).join('')}
+    <div class="cl">Outros</div>
+    <div class="gtogs"><button class="${r.gol?'on':''}" onclick="rSet('gol',${!r.gol})" ${ro}>🧤 Vai ao gol</button><button class="${r.velho?'on':''}" onclick="rSet('velho',${!r.velho})" ${ro}>👴 Veterano</button></div>
+    ${!novo?'<div class="hint">Para trocar o nome, peça ao Claude: a química entre os jogadores é guardada pelo nome.</div>':''}
+    <div class="cad-btns">
+      <button class="ok" onclick="cadSalvarJog()" ${ro}>${novo?'Incluir jogador':'Salvar'}</button>
+      <button onclick="cadFechar()">Cancelar</button>
+      ${novo?'':`<button class="perigo" onclick="cadArquivar()" ${ro}>${r.ativo===false?'Reativar':'Arquivar'}</button>`}
+    </div></div>`;
+}
+async function salvarElenco(lista, msg){
+  if(!ELENCO){ toast('Só dentro de gr10.com.br/fut'); return false; }
+  cad.salvando=true;
+  try{
+    const sel=new Set(PLAYERS.filter(p=>state.selected.has(p.id)).map(p=>p.nome));
+    const j=await cadPut('/api/fut/elenco',{jogadores:lista}); ELENCO=j; montarPlayers(j.jogadores);
+    state.selected=new Set(PLAYERS.filter(p=>sel.has(p.nome)).map(p=>p.id));
+    renderChips(); updateSelCount(); toast(msg); return true;
+  }catch(e){ alert('Não salvou: '+e.message); return false; }
+  finally{ cad.salvando=false; }
+}
+async function cadSalvarJog(){
+  const r=cad.rasc; r.nome=(r.nome||'').trim().replace(/\s+/g,' ');
+  if(!r.nome){ alert('Escreva o nome do jogador.'); return; }
+  const lista=JSON.parse(JSON.stringify(elencoBase())), novo=cad.aberto==='novo';
+  if(lista.some((p,i)=>(novo||i!==cad.aberto)&&norm(p.nome)===norm(r.nome))){ alert('Já existe um jogador com esse nome.'); return; }
+  r.nota=Math.round(r.nota*10)/10;
+  if(novo) lista.push(r); else lista[cad.aberto]=r;
+  if(await salvarElenco(lista, novo?'Jogador incluído ✓':'Salvo ✓')){ cad.aberto=null; cad.rasc=null; renderCadJog(); }
+}
+async function cadArquivar(){
+  const r=cad.rasc, arq=r.ativo!==false;
+  if(arq&&!confirm(`Arquivar ${r.nome}? Ele some do sorteio e do elenco, mas fica guardado em "Arquivados" e pode voltar.`)) return;
+  const lista=JSON.parse(JSON.stringify(elencoBase())); lista[cad.aberto]={...lista[cad.aberto], ativo:!arq};
+  if(await salvarElenco(lista, arq?'Arquivado':'Reativado ✓')){ cad.aberto=null; cad.rasc=null; renderCadJog(); }
+}
+// ── Regras de escolha ──
+const REGRAS_FIXAS=[
+  ['⭐','Craques espalhados','Jogadores de nível 5 ficam em times diferentes (no máximo 1 de diferença entre os times). No ajuste automático, os craques não são trocados.'],
+  ['🧤','Goleiros','Time com 6 ou mais jogadores precisa de pelo menos 4 que aceitam ir ao gol.'],
+  ['⚖️','Equilíbrio','A nota média dos times fica a mais igual possível; depois, os atributos (ataque, defesa, velocidade, passe, chute e resistência).'],
+  ['🎲','Variedade','Entre as divisões bem equilibradas, uma é escolhida ao acaso, para os times não se repetirem.'],
+  ['🧠','Olhar do Claudeto','No sorteio com IA, ele também pesa química, posições (ataque, meio e defesa), veteranos e os seus pedidos livres. O código confere o resultado: se ficar menos equilibrado, ajusta ou volta para o do computador.'],
+];
+function descRegra(r){
+  if(r.tipo==='separar') return `${r.jogadores.join(', ')}: no máximo ${r.max||1} no mesmo time.`;
+  if(r.tipo==='juntar') return `${r.jogadores.join(', ')}: sempre no mesmo time.`;
+  return r.texto;
+}
+function renderRegras(){
+  const ro=!ELENCO?'disabled':'';
+  const fixas=REGRAS_FIXAS.map(([ic,t,d])=>`<div class="regra"><div class="regra-top"><span class="ic">${ic}</span><div class="tx"><b>${t}</b><span>${d}</span><i class="tipo">🔒 fixa</i></div></div></div>`).join('');
+  const minhas=REGRAS.map((r,i)=>`<div class="regra ${r.ativa===false?'off':''}"><div class="regra-top"><span class="ic">${r.tipo==='separar'?'↔️':r.tipo==='juntar'?'🤝':'💬'}</span>
+    <div class="tx"><b>${esc(r.nome)}</b><span>${esc(descRegra(r))}</span>${r.tipo!=='livre'&&r.texto&&r.texto!==descRegra(r)?`<span style="color:var(--text-weak)">${esc(r.texto)}</span>`:''}
+    <i class="tipo ${r.tipo==='livre'?'ia':'dura'}">${r.tipo==='livre'?'pedido ao Claudeto (a IA tenta seguir)':'obrigatória (o código confere)'}</i></div></div>
+    <div class="regra-acoes"><button class="${r.ativa!==false?'on':''}" onclick="regraAtivar(${i})" ${ro}>${r.ativa!==false?'✓ Ligada':'Desligada'}</button><button onclick="regraEditar(${i})" ${ro}>Editar</button><button onclick="regraExcluir(${i})" ${ro}>Excluir</button></div></div>`).join('');
+  document.getElementById('cadRegras').innerHTML=
+    '<div class="grp-lbl">Suas regras</div>'+(minhas||'<div style="color:var(--text-weak);font-size:13px;padding:4px 2px 12px">Nenhuma regra criada ainda.</div>')+
+    '<div class="grp-lbl" style="margin-top:14px">Regras fixas do sorteio</div>'+fixas;
+  renderRegraForm();
+}
+function regraNova(){ if(!ELENCO){ toast('Só dentro de gr10.com.br/fut'); return; } cad.regra={i:null, tipo:'separar', nome:'', jogadores:[], max:1, texto:''}; renderRegraForm(); document.getElementById('cadRegraForm').scrollIntoView({behavior:'smooth',block:'start'}); }
+function regraEditar(i){ const r=REGRAS[i]; cad.regra={i, ...JSON.parse(JSON.stringify(r))}; renderRegraForm(); document.getElementById('cadRegraForm').scrollIntoView({behavior:'smooth',block:'start'}); }
+function fSet(k,v){ cad.regra[k]=v; renderRegraForm(); }
+function fJog(n){ const j=cad.regra.jogadores, k=j.indexOf(n); if(k>=0) j.splice(k,1); else j.push(n); if(cad.regra.max>=Math.max(1,j.length)) cad.regra.max=Math.max(1,j.length-1); renderRegraForm(); }
+function renderRegraForm(){
+  const box=document.getElementById('cadRegraForm'), f=cad.regra; if(!f){ box.innerHTML=''; return; }
+  const nomes=PLAYERS.map(p=>p.nome).sort((a,b)=>a.localeCompare(b,'pt-BR'));
+  const dica={separar:'Escolha os jogadores que não podem ficar juntos e quantos deles, no máximo, podem cair no mesmo time.',juntar:'Escolha os jogadores que devem sempre jogar no mesmo time (ex.: pai e filho, dupla que combina carona).',livre:'Escreva o pedido com as suas palavras. O Claudeto tenta seguir no sorteio com IA; o código não confere (no sorteio rápido ele não vale).'}[f.tipo];
+  const maxOps=Array.from({length:Math.max(1,Math.min(4,f.jogadores.length-1))},(_,k)=>k+1);
+  box.innerHTML=`<div class="cad-ed">
+    <div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:15px">${f.i==null?'Nova regra':'Editar regra'}</b><button class="act" style="flex:0 0 auto;padding:6px 10px" onclick="cad.regra=null;renderRegraForm()">✕</button></div>
+    <div class="cl">Tipo</div><div class="gtogs">${[['separar','↔️ Separar'],['juntar','🤝 Juntar'],['livre','💬 Pedido livre']].map(([v,l])=>`<button class="${f.tipo===v?'on':''}" onclick="fSet('tipo','${v}')">${l}</button>`).join('')}</div>
+    <div class="hint">${dica}</div>
+    <div class="cl">Nome da regra (opcional)</div><input type="text" maxlength="60" value="${esc(f.nome)}" oninput="cad.regra.nome=this.value" placeholder="Ex.: Triângulo da Discórdia">
+    ${f.tipo!=='livre'?`<div class="cl">Jogadores (${f.jogadores.length} escolhidos)</div><div class="cad-chips">${nomes.map(n=>`<button class="${f.jogadores.includes(n)?'on':''}" onclick="fJog(${JSON.stringify(n).replace(/"/g,'&quot;')})">${esc(n)}</button>`).join('')}</div>`:''}
+    ${f.tipo==='separar'&&f.jogadores.length>=2?`<div class="cl">No máximo quantos deles no mesmo time?</div><div class="gtogs">${maxOps.map(m=>`<button class="${f.max===m?'on':''}" onclick="fSet('max',${m})">${m}</button>`).join('')}</div>`:''}
+    <div class="cl">${f.tipo==='livre'?'Pedido ao Claudeto':'Observação (opcional)'}</div><textarea maxlength="400" oninput="cad.regra.texto=this.value" placeholder="${f.tipo==='livre'?'Ex.: Evite colocar os dois mais lentos no mesmo time.':''}">${esc(f.texto)}</textarea>
+    <div class="cad-btns"><button class="ok" onclick="regraSalvar()">Salvar regra</button><button onclick="cad.regra=null;renderRegraForm()">Cancelar</button></div></div>`;
+}
+async function salvarRegras(lista, msg){
+  try{ const j=await cadPut('/api/fut/regras',{regras:lista}); REGRAS=j.regras; toast(msg); renderRegras(); if(state.lastTeams) renderResult(); return true; }
+  catch(e){ alert('Não salvou: '+e.message); return false; }
+}
+async function regraSalvar(){
+  const f=cad.regra, r={tipo:f.tipo, nome:(f.nome||'').trim(), jogadores:f.tipo==='livre'?[]:f.jogadores, texto:(f.texto||'').trim(), ativa:f.i==null?true:REGRAS[f.i].ativa!==false};
+  if(f.tipo==='separar') r.max=f.max||1;
+  if(f.tipo!=='livre'&&f.jogadores.length<2){ alert('Escolha pelo menos 2 jogadores.'); return; }
+  if(f.tipo==='livre'&&!r.texto){ alert('Escreva o pedido ao Claudeto.'); return; }
+  const lista=JSON.parse(JSON.stringify(REGRAS));
+  if(f.i==null) lista.push(r); else lista[f.i]={...lista[f.i], ...r};
+  if(await salvarRegras(lista, 'Regra salva ✓')){ cad.regra=null; renderRegraForm(); }
+}
+async function regraAtivar(i){ const l=JSON.parse(JSON.stringify(REGRAS)); l[i].ativa=l[i].ativa===false; await salvarRegras(l, l[i].ativa?'Regra ligada':'Regra desligada'); }
+async function regraExcluir(i){ if(!confirm('Excluir a regra "'+REGRAS[i].nome+'"?')) return; const l=JSON.parse(JSON.stringify(REGRAS)); l.splice(i,1); await salvarRegras(l, 'Regra excluída'); }
+
+// ═══════════════════════════════════════════
 // INIT
 // ═══════════════════════════════════════════
 applyTheme();
@@ -2021,7 +2353,7 @@ renderTabs();
 renderNumTeams(); renderSizeRows(); renderChips(); renderGuestCount();
 renderFilters();
 updateSelCount();
-sortear(false); // resultado inicial pré-preenchido, sem rolar a tela
+carregarServidor(); // elenco e regras do servidor (Cadastro); o sorteio só acontece quando você tocar
 </script>
 </body>
 </html>
