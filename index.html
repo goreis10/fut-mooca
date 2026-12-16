@@ -399,6 +399,8 @@ body{
 .cad-ed .hint{font-size:12px;color:var(--text-weak);margin-top:4px;line-height:1.4;}
 .cad-ed .grng label{width:96px;}
 .cad-ed .grng b{width:30px;}
+.cad-nota{margin-top:12px;padding:10px 12px;border-radius:10px;background:color-mix(in srgb,var(--accent) 12%,var(--surface2));font-size:13.5px;color:var(--text);}
+.cad-nota b{color:var(--accent);font-size:16px;}
 .cad-btns{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap;}
 .cad-btns button{flex:1;min-width:90px;padding:11px;border-radius:10px;border:1px solid var(--line);background:var(--surface2);color:var(--text);font-weight:700;font-size:13px;cursor:pointer;}
 .cad-btns button.ok{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);}
@@ -669,7 +671,7 @@ const FALLBACK_PLAYERS = [
   {nome:"Thiago Raya",posicao:"Ataque",nota:3.1667,gol:true,velocidade:3,velho:false,ataque:3,defesa:3,vel:3,passe:3,chute:3,resist:4,notaGR:3},
   {nome:"Vini",posicao:"Meio",nota:3.0667,gol:true,velocidade:2,velho:false,ataque:3,defesa:3,vel:2,passe:3,chute:4,resist:3,notaGR:3},
   {nome:"R. Poloni",posicao:"Meio",nota:2.8333,gol:true,velocidade:2,velho:true,ataque:2,defesa:3,vel:2,passe:2,chute:2,resist:2,notaGR:3},
-].map(p=>({...p, freq: FREQ_NAMES.includes(p.nome)}));
+].map(p=>({...p, freq: FREQ_NAMES.includes(p.nome), nota: Math.round(avgAttrs(p)*100)/100}));   // nota geral = média dos 6 atributos (desde 4.67.1)
 
 // Live data — starts as fallback, overwritten by fetch if successful
 let PLAYERS = FALLBACK_PLAYERS.map((p,i)=>({...p, id:i}));
@@ -2182,7 +2184,7 @@ document.getElementById('shareOverlay').addEventListener('click',e=>{if(e.target
 // ═══════════════════════════════════════════
 const ATR6=[['ataque','Ataque'],['defesa','Defesa'],['vel','Velocidade'],['passe','Passe'],['chute','Chute'],['resist','Resistência']];
 const cad={filtro:'ativos', busca:'', aberto:null, rasc:null, regra:null, salvando:false};
-function montarPlayers(lista){ PLAYERS=lista.filter(p=>p.ativo!==false).map((p,i)=>({...p, velocidade:p.vel, id:i})); }
+function montarPlayers(lista){ PLAYERS=lista.filter(p=>p.ativo!==false).map((p,i)=>({...p, nota:Math.round(avgAttrs(p)*100)/100, velocidade:p.vel, id:i})); }
 function elencoBase(){ return ELENCO ? ELENCO.jogadores : PLAYERS.map(({id,velocidade,...p})=>({...p, ativo:true})); }
 async function carregarServidor(){
   const op={credentials:'same-origin',cache:'no-store'};
@@ -2236,7 +2238,7 @@ function cadNovo(){
 }
 function cadFechar(){ cad.aberto=null; cad.rasc=null; renderCadJog(); }
 function rSet(k,v){ cad.rasc[k]=v; renderCadJog(); }
-function rSlide(k,v,lid){ cad.rasc[k]=+v; const e=document.getElementById(lid); if(e) e.textContent=k==='nota'?(+v).toFixed(1).replace('.',','):v; const m=document.getElementById('rMedia'); if(m) m.textContent=avgAttrs(cad.rasc).toFixed(1).replace('.',','); }
+function rSlide(k,v,lid){ cad.rasc[k]=+v; cad.rasc.nota=Math.round(avgAttrs(cad.rasc)*100)/100; const e=document.getElementById(lid); if(e) e.textContent=v; const m=document.getElementById('rMedia'); if(m) m.textContent=cad.rasc.nota.toFixed(2).replace('.',','); }
 function editorJogador(){
   const r=cad.rasc, novo=cad.aberto==='novo', ro=!ELENCO?'disabled':'';
   const seg=(k,ops)=>`<div class="gtogs">${ops.map(([v,l])=>`<button class="${r[k]===v?'on':''}" onclick="rSet('${k}',${JSON.stringify(v).replace(/"/g,'&quot;')})" ${ro}>${l}</button>`).join('')}</div>`;
@@ -2246,10 +2248,9 @@ function editorJogador(){
     ${novo?`<div class="cl">Nome</div><input type="text" maxlength="30" value="${esc(r.nome)}" oninput="cad.rasc.nome=this.value" placeholder="Como o pessoal chama">`:''}
     <div class="cl">Frequência</div>${seg('freq',[[true,'⭐ Frequente'],[false,'Eventual']])}
     <div class="cl">Posição</div>${seg('posicao',[['Ataque','🎯 Ataque'],['Meio','🧠 Meio'],['Defesa','🛡️ Defesa']])}
-    <div class="cl">Nota geral (a mais importante no equilíbrio)</div>${sl('nota','Nota',0,5,0.1)}
-    <div class="hint">Média dos atributos abaixo: <b id="rMedia">${avgAttrs(r).toFixed(1).replace('.',',')}</b> (só referência; a nota geral é a que vale).</div>
     <div class="cl">Nível (5 = craque: os craques ficam em times diferentes)</div>${seg('notaGR',[[1,'1'],[2,'2'],[3,'3'],[4,'4'],[5,'5 ⭐']])}
     <div class="cl">Atributos (1 a 5)</div>${ATR6.map(([k,l])=>sl(k,l,1,5,1)).join('')}
+    <div class="cad-nota">Nota geral = média dos 6 atributos: <b id="rMedia">${avgAttrs(r).toFixed(2).replace('.',',')}</b><div class="hint">É a nota mais importante no equilíbrio do sorteio. Muda sozinha quando você mexe nos atributos.</div></div>
     <div class="cl">Outros</div>
     <div class="gtogs"><button class="${r.gol?'on':''}" onclick="rSet('gol',${!r.gol})" ${ro}>🧤 Vai ao gol</button><button class="${r.velho?'on':''}" onclick="rSet('velho',${!r.velho})" ${ro}>👴 Veterano</button></div>
     ${!novo?'<div class="hint">Para trocar o nome, peça ao Claude: a química entre os jogadores é guardada pelo nome.</div>':''}
@@ -2275,7 +2276,7 @@ async function cadSalvarJog(){
   if(!r.nome){ alert('Escreva o nome do jogador.'); return; }
   const lista=JSON.parse(JSON.stringify(elencoBase())), novo=cad.aberto==='novo';
   if(lista.some((p,i)=>(novo||i!==cad.aberto)&&norm(p.nome)===norm(r.nome))){ alert('Já existe um jogador com esse nome.'); return; }
-  r.nota=Math.round(r.nota*10)/10;
+  r.nota=Math.round(avgAttrs(r)*100)/100;
   if(novo) lista.push(r); else lista[cad.aberto]=r;
   if(await salvarElenco(lista, novo?'Jogador incluído ✓':'Salvo ✓')){ cad.aberto=null; cad.rasc=null; renderCadJog(); }
 }
