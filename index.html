@@ -401,6 +401,19 @@ body{
 .cad-ed .grng b{width:30px;}
 .cad-nota{margin-top:12px;padding:10px 12px;border-radius:10px;background:color-mix(in srgb,var(--accent) 12%,var(--surface2));font-size:13.5px;color:var(--text);}
 .cad-nota b{color:var(--accent);font-size:16px;}
+.vot-link{font-size:12.5px;color:var(--text-sec);word-break:break-all;background:var(--surface2);border:1px solid var(--line);border-radius:10px;padding:9px 10px;margin:8px 0;}
+.vot-pill{font-size:10.5px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;padding:3px 8px;border-radius:6px;}
+.vot-pill.on{color:var(--good);background:color-mix(in srgb,var(--good) 15%,transparent);}
+.vot-pill.off{color:var(--crit);background:color-mix(in srgb,var(--crit) 15%,transparent);}
+.vot-v{background:var(--surface2);border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin-top:6px;font-size:13px;}
+.vot-v .l{display:flex;align-items:center;gap:8px;}
+.vot-v .l span{flex:1;min-width:0;}
+.vot-v button{padding:5px 9px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--text-sec);font-weight:700;font-size:12px;cursor:pointer;}
+.vot-v input{width:52px;padding:6px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--text);font-size:14px;font-weight:700;text-align:center;}
+.vot-ed{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;align-items:center;}
+.vot-ed label{font-size:11px;color:var(--text-sec);display:flex;flex-direction:column;align-items:center;gap:3px;}
+.cad-final{margin-top:8px;padding:10px 12px;border-radius:10px;border:1px solid color-mix(in srgb,var(--good) 45%,transparent);background:color-mix(in srgb,var(--good) 10%,var(--surface2));font-size:13px;line-height:1.45;}
+.cad-final b{color:var(--good);font-size:16px;}
 .cad-btns{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap;}
 .cad-btns button{flex:1;min-width:90px;padding:11px;border-radius:10px;border:1px solid var(--line);background:var(--surface2);color:var(--text);font-weight:700;font-size:13px;cursor:pointer;}
 .cad-btns button.ok{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);}
@@ -566,6 +579,7 @@ body{
     <section class="view" id="tab-cadastro">
       <div class="page-title">Cadastro</div>
       <div class="cad-aviso" id="cadAviso"></div>
+      <div class="cad-sec" id="cadVotacao"></div>
       <div class="cad-grid">
         <div class="cad-sec">
           <div class="cad-head"><div class="lbl">Jogadores</div><button class="act primary" onclick="cadNovo()">＋ <span>Novo jogador</span></button></div>
@@ -2184,7 +2198,9 @@ document.getElementById('shareOverlay').addEventListener('click',e=>{if(e.target
 // ═══════════════════════════════════════════
 const ATR6=[['ataque','Ataque'],['defesa','Defesa'],['vel','Velocidade'],['passe','Passe'],['chute','Chute'],['resist','Resistência']];
 const cad={filtro:'ativos', busca:'', aberto:null, rasc:null, regra:null, salvando:false};
-function montarPlayers(lista){ PLAYERS=lista.filter(p=>p.ativo!==false).map((p,i)=>({...p, nota:Math.round(avgAttrs(p)*100)/100, velocidade:p.vel, id:i})); }
+function montarPlayers(lista){   // o sorteio usa a nota FINAL (sua avaliação conta como 1 voto + votos da votação)
+  PLAYERS=lista.filter(p=>p.ativo!==false).map((p,i)=>{ const f=p.final; const q=f?{ataque:f.ataque,defesa:f.defesa,vel:f.vel,passe:f.passe,chute:f.chute,resist:f.resist,nota:f.nota,votos:f.votos}:{nota:Math.round(avgAttrs(p)*100)/100,votos:0};
+    const {final,...base}=p; return {...base, ...q, velocidade:q.vel??p.vel, id:i}; }); }
 function elencoBase(){ return ELENCO ? ELENCO.jogadores : PLAYERS.map(({id,velocidade,...p})=>({...p, ativo:true})); }
 async function carregarServidor(){
   const op={credentials:'same-origin',cache:'no-store'};
@@ -2207,7 +2223,7 @@ function renderCadastro(){
   const av=document.getElementById('cadAviso');
   av.classList.toggle('show', !ELENCO);
   av.textContent='O cadastro só funciona dentro de gr10.com.br/fut, com login. Aqui você só consegue ver.';
-  renderCadJog(); renderRegras();
+  renderCadJog(); renderRegras(); carregarVotacao();
 }
 // ── Jogadores ──
 function renderCadFiltros(){
@@ -2225,8 +2241,8 @@ function renderCadJog(){
   document.getElementById('cadNovoBox').innerHTML = cad.aberto==='novo' ? editorJogador() : '';
   document.getElementById('cadJog').innerHTML = lista.length ? lista.map(({p,i})=>cad.aberto===i ? editorJogador() : `
     <div class="cad-row ${p.ativo===false?'off':''}" onclick="cadAbrir(${i})">
-      <span class="${notaClass(p.nota)}">${nd(p.nota)}</span>
-      <div class="info"><b>${esc(p.nome)}</b><span>${esc(p.posicao)}${p.notaGR===5?' · craque':''}${p.gol?' · 🧤':''}${p.velho?' · veterano':''}</span></div>
+      <span class="${notaClass(p.final?p.final.nota:p.nota)}">${nd(+(p.final?p.final.nota:p.nota).toFixed(1))}</span>
+      <div class="info"><b>${esc(p.nome)}</b><span>${esc(p.posicao)}${p.notaGR===5?' · craque':''}${p.gol?' · 🧤':''}${p.velho?' · veterano':''}${p.final&&p.final.votos?` · ${p.final.votos} voto${p.final.votos>1?'s':''}`:''}</span></div>
       <span class="tagf ${p.ativo===false?'arq':p.freq?'freq':'ev'}">${p.ativo===false?'Arquivado':p.freq?'Frequente':'Eventual'}</span>
     </div>`).join('') : '<div style="color:var(--text-weak);font-size:13px;padding:10px 2px">Ninguém nesta lista.</div>';
 }
@@ -2249,8 +2265,9 @@ function editorJogador(){
     <div class="cl">Frequência</div>${seg('freq',[[true,'⭐ Frequente'],[false,'Eventual']])}
     <div class="cl">Posição</div>${seg('posicao',[['Ataque','🎯 Ataque'],['Meio','🧠 Meio'],['Defesa','🛡️ Defesa']])}
     <div class="cl">Nível (5 = craque: os craques ficam em times diferentes)</div>${seg('notaGR',[[1,'1'],[2,'2'],[3,'3'],[4,'4'],[5,'5 ⭐']])}
-    <div class="cl">Atributos (1 a 5)</div>${ATR6.map(([k,l])=>sl(k,l,1,5,1)).join('')}
-    <div class="cad-nota">Nota geral = média dos 6 atributos: <b id="rMedia">${avgAttrs(r).toFixed(2).replace('.',',')}</b><div class="hint">É a nota mais importante no equilíbrio do sorteio. Muda sozinha quando você mexe nos atributos.</div></div>
+    <div class="cl">Sua avaliação: atributos (1 a 5)</div>${ATR6.map(([k,l])=>sl(k,l,1,5,1)).join('')}
+    <div class="cad-nota">Sua nota = média dos 6 atributos: <b id="rMedia">${avgAttrs(r).toFixed(2).replace('.',',')}</b><div class="hint">${r.final&&r.final.votos?'Ela conta como 1 voto na nota final.':'É a nota usada no sorteio enquanto ninguém votar neste jogador.'}</div></div>
+    ${r.final&&r.final.votos?`<div class="cad-final">Nota final no sorteio: <b>${r.final.nota.toFixed(2).replace('.',',')}</b> (você + ${r.final.votos} voto${r.final.votos>1?'s':''})<div class="hint" style="color:var(--text-sec)">Atributos finais: ${ATR6.map(([k,l])=>l.slice(0,3)+' '+r.final[k].toFixed(1).replace('.',',')).join(' · ')}</div></div>`:''}
     <div class="cl">Outros</div>
     <div class="gtogs"><button class="${r.gol?'on':''}" onclick="rSet('gol',${!r.gol})" ${ro}>🧤 Vai ao gol</button><button class="${r.velho?'on':''}" onclick="rSet('velho',${!r.velho})" ${ro}>👴 Veterano</button></div>
     ${!novo?'<div class="hint">Para trocar o nome, peça ao Claude: a química entre os jogadores é guardada pelo nome.</div>':''}
@@ -2286,6 +2303,58 @@ async function cadArquivar(){
   const lista=JSON.parse(JSON.stringify(elencoBase())); lista[cad.aberto]={...lista[cad.aberto], ativo:!arq};
   if(await salvarElenco(lista, arq?'Arquivado':'Reativado ✓')){ cad.aberto=null; cad.rasc=null; renderCadJog(); }
 }
+// ── Votação das notas (página pública gr10.com.br/fut-notas/?c=...) ──
+const vot={dados:null, aberto:null, editando:null};
+async function carregarVotacao(){
+  if(!ELENCO){ document.getElementById('cadVotacao').innerHTML=''; return; }
+  try{ const r=await fetch('/api/fut/votacao',{credentials:'same-origin',cache:'no-store'}); if(r.ok) vot.dados=await r.json(); }catch(e){}
+  renderVotacao();
+}
+const fmtV=v=>(+v).toFixed(1).replace('.',',');
+const resumoVoto=v=>v.modo==='geral'?'geral '+fmtV(v.nota):'atributos '+ATR6.map(([k])=>fmtV(v[k])).join('/')+' · média '+fmtV(ATR6.reduce((s,[k])=>s+v[k],0)/6);
+function renderVotacao(){
+  const box=document.getElementById('cadVotacao'), d=vot.dados; if(!d){ box.innerHTML=''; return; }
+  const vs=Object.entries(d.votantes||{}).sort((a,b)=>(b[1].atualizado||'').localeCompare(a[1].atualizado||''));
+  let h=`<div class="cad-head"><div class="lbl">Votação das notas</div><span class="vot-pill ${d.aberta?'on':'off'}">${d.aberta?'aberta':'fechada'}</span></div>
+    <div class="panel" style="margin-bottom:10px"><div style="font-size:13.5px;color:var(--text-sec);line-height:1.45">Mande este link para o pessoal. Cada um escolhe o próprio nome e dá notas para os outros (nota geral ou por atributo). A nota final de cada jogador é a média de todos os votos, e a sua avaliação conta como 1 voto.</div>
+    <div class="vot-link">${esc(d.link)}</div>
+    <div class="cad-btns" style="margin-top:6px"><button class="ok" onclick="votCopiar()">Copiar link</button><button onclick="votWpp()">WhatsApp</button></div>
+    <div class="cad-btns" style="margin-top:6px"><button onclick="votAbrir(${!d.aberta})">${d.aberta?'Fechar votação':'Abrir votação'}</button><button class="perigo" onclick="votNovoLink()">Gerar link novo</button></div></div>`;
+  h+=`<div class="grp-lbl">${vs.length?vs.length+' votante'+(vs.length>1?'s':''):'Ninguém votou ainda'}</div>`;
+  h+=vs.map(([quem,v])=>{ const n=Object.keys(v.notas||{}).length, ab=vot.aberto===quem;
+    return `<div class="cad-row" style="${ab?'border-color:var(--accent)':''}" onclick="vot.aberto=${ab?'null':JSON.stringify(quem).replace(/"/g,'&quot;')};vot.editando=null;renderVotacao()"><div class="info"><b>${esc(quem)}</b><span>${n} jogador${n>1?'es':''} · ${v.atualizado?new Date(v.atualizado).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):''}</span></div><span class="tagf ev">${ab?'fechar':'ver'}</span></div>`+
+      (ab?`<div style="margin:-2px 0 12px">${Object.entries(v.notas).sort((a,b)=>a[0].localeCompare(b[0],'pt-BR')).map(([j,x])=>votLinha(quem,j,x)).join('')}<div class="cad-btns"><button class="perigo" onclick="votApagarTudo(${JSON.stringify(quem).replace(/"/g,'&quot;')})">Apagar todos os votos de ${esc(quem)}</button></div></div>`:''); }).join('');
+  box.innerHTML=h;
+}
+function votLinha(quem,j,x){
+  const q=JSON.stringify(quem).replace(/"/g,'&quot;'), jj=JSON.stringify(j).replace(/"/g,'&quot;'), ed=vot.editando===quem+'|'+j;
+  let h=`<div class="vot-v"><div class="l"><span><b>${esc(j)}</b> · ${resumoVoto(x)}${x.editado?' <i style="color:var(--text-weak)">(editado por você)</i>':''}</span><button onclick="vot.editando=${ed?'null':JSON.stringify(quem+'|'+j).replace(/"/g,'&quot;')};renderVotacao()">${ed?'Fechar':'Editar'}</button><button onclick="votSalvar(${q},${jj},null)">Apagar</button></div>`;
+  if(ed){ const campos=x.modo==='geral'?[['nota','Nota']]:ATR6;
+    h+=`<div class="vot-ed">${campos.map(([k,l])=>`<label>${l}<input id="ve_${k}" type="text" inputmode="decimal" maxlength="3" value="${fmtV(x[k])}" oninput="this.value=this.value.replace(/[^0-9.,]/g,'')"></label>`).join('')}<button onclick="votSalvarEd(${q},${jj},'${x.modo}')">Salvar</button></div>`; }
+  return h+'</div>';
+}
+async function votPut(url,body){ try{ const j=await cadPut(url,body); return j; }catch(e){ alert('Não salvou: '+e.message); return null; } }
+async function votSalvarEd(quem,j,modo){
+  const campos=modo==='geral'?['nota']:ATR6.map(([k])=>k), voto={modo};
+  for(const k of campos){ const v=parseFloat((document.getElementById('ve_'+k).value||'').replace(',','.')); if(!(v>=1&&v<=5)){ alert('Use números de 1 a 5.'); return; } voto[k]=Math.round(v*10)/10; }
+  await votSalvar(quem,j,voto);
+}
+async function votSalvar(quem,j,voto){
+  if(voto===null&&!confirm(`Apagar o voto de ${quem} para ${j}?`)) return;
+  const r=await votPut('/api/fut/votos',{votante:quem,jogador:j,voto}); if(!r) return;
+  vot.dados.votantes=r.votantes; vot.editando=null; toast(voto===null?'Voto apagado':'Voto salvo ✓'); renderVotacao(); votRecarregarElenco();
+}
+async function votApagarTudo(quem){
+  if(!confirm(`Apagar TODOS os votos de ${quem}?`)) return;
+  const r=await votPut('/api/fut/votos',{votante:quem,apagar_tudo:true}); if(!r) return;
+  vot.dados.votantes=r.votantes; vot.aberto=null; toast('Votos apagados'); renderVotacao(); votRecarregarElenco();
+}
+async function votRecarregarElenco(){ try{ const r=await fetch('/api/fut/elenco',{credentials:'same-origin',cache:'no-store'}); if(r.ok){ ELENCO=await r.json(); const sel=new Set(PLAYERS.filter(p=>state.selected.has(p.id)).map(p=>p.nome)); montarPlayers(ELENCO.jogadores); state.selected=new Set(PLAYERS.filter(p=>sel.has(p.nome)).map(p=>p.id)); renderChips(); updateSelCount(); renderCadJog(); } }catch(e){} }
+async function votAbrir(on){ const r=await votPut('/api/fut/votacao',{aberta:on}); if(r){ vot.dados=r; renderVotacao(); toast(on?'Votação aberta':'Votação fechada'); } }
+async function votNovoLink(){ if(!confirm('Gerar um link novo? O link antigo para de funcionar (os votos já dados continuam valendo).')) return; const r=await votPut('/api/fut/votacao',{novo_link:true}); if(r){ vot.dados=r; renderVotacao(); toast('Link novo gerado'); } }
+function votCopiar(){ const l=vot.dados.link; (navigator.clipboard?navigator.clipboard.writeText(l):Promise.reject()).then(()=>toast('Link copiado ✓')).catch(()=>prompt('Copie o link:',l)); }
+function votWpp(){ window.open('https://wa.me/?text='+encodeURIComponent('⚽ Fut Mooca: dê as notas dos jogadores por este link (escolha o seu nome, dê nota para quem você conhece e toque em Enviar):\n'+vot.dados.link),'_blank'); }
+
 // ── Regras de escolha ──
 const REGRAS_FIXAS=[
   ['⭐','Craques espalhados','Jogadores de nível 5 ficam em times diferentes (no máximo 1 de diferença entre os times). No ajuste automático, os craques não são trocados.'],
