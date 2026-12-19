@@ -2598,7 +2598,9 @@ async function quimSet(btn){
 const ESC_OK = !!(window.GR10Avatar && window.GR10Andarilhos);
 const COLETES = {'mamelodi':'#7cc13a','chelsea':'#f2c12e','tigres':'#d32f2f','galinha trombadinha':'#ff8c1a','manchester united':'#2f6fd1'};
 const PAL_TIMES = ['#7cc13a','#f2c12e','#d32f2f','#ff8c1a','#2f6fd1','#8e44ad','#16a085','#e84393'];
-function corTimeNome(n,i){ return COLETES[norm(n||'')] || PAL_TIMES[(i||0) % PAL_TIMES.length]; }
+// times com nome de cor (ex.: 2ª Copa: Azul, Laranja, Verde Limão, Amarelo/Cinza, Branco) usam a cor do nome
+const CORES_NOME=[['verde limao','#c6e03a'],['amarelo','#f2c12e'],['laranja','#ff8c1a'],['vermelho','#d32f2f'],['azul','#2f6fd1'],['verde','#2e9e4f'],['branco','#f4f4f4'],['preto','#222222'],['roxo','#8e44ad'],['rosa','#e84393'],['cinza','#9aa0a6']];
+function corTimeNome(n,i){ const k=norm(n||''); if(COLETES[k]) return COLETES[k]; const c=CORES_NOME.find(([w])=>k===w||k.startsWith(w+' ')||k.startsWith(w)); return c?c[1]:PAL_TIMES[(i||0) % PAL_TIMES.length]; }
 function abrirSala(id){
   if(id==='campo') go('sorteio');
   else if(id==='vestiario') go('cadastro');
