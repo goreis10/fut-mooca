@@ -28,14 +28,16 @@
 .esc-leg button{display:flex;gap:8px;align-items:center;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px;color:var(--text);cursor:pointer}
 .esc-leg button b{display:block;font-size:13px}.esc-leg button small{color:var(--text-sec);font-size:11.5px}
 .esc-leg .ic{font-size:22px}
-.cad-modo-info{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:-4px 0 12px;font-size:13px;color:var(--text-sec);display:none}
+.cad-modo-info{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:-4px 0 12px;font-size:13px;color:var(--text-sec)}
 .cad-modo-info b{color:var(--text)}
 .cad-modo-info button{margin-top:8px}
-#tab-cadastro[data-modo="vestiario"] .cad-modo-info,#tab-cadastro[data-modo="imprensa"] .cad-modo-info{display:block}
-#tab-cadastro[data-modo="vestiario"] #cadVotacao,
-#tab-cadastro[data-modo="vestiario"] .cad-grid>.cad-sec:first-child .cad-head .act{display:none}
-#tab-cadastro[data-modo="imprensa"] #cadBusca,#tab-cadastro[data-modo="imprensa"] #cadFiltros,#tab-cadastro[data-modo="imprensa"] #cadJog,
-#tab-cadastro[data-modo="imprensa"] .cad-grid>.cad-sec:nth-child(2){display:none}
+.volta{display:inline-flex;align-items:center;gap:6px;margin:0 0 12px;padding:7px 12px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--text);font-weight:600;font-size:12.5px;cursor:pointer}
+.ficha-hist{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-top:14px}
+.ficha-hist h4{font-size:14px;margin-bottom:6px}
+.ficha-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:8px 0}
+.ficha-kpis div{background:var(--surface2);border-radius:10px;padding:7px 4px;text-align:center}
+.ficha-kpis b{display:block;font-size:17px}.ficha-kpis span{font-size:10.5px;color:var(--text-sec)}
+.ficha-copas{font-size:12.5px;color:var(--text-sec);line-height:1.6}
 .quim{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}
 .quim-res{font-size:12px;color:var(--text-sec);margin:4px 0 8px}
 .quim-busca{width:100%;margin:4px 0 8px}
@@ -522,6 +524,7 @@ body{
     <!-- ═══ SORTEIO ═══ -->
     <section class="view active" id="tab-sorteio">
       <div class="page-title">Sorteio de times</div>
+      <button class="volta" onclick="go('salvos')">🗂️ Times guardados</button>
       <div class="sorteio-grid">
       <div class="config-col">
       <div class="lbl">Configuração</div>
@@ -618,7 +621,8 @@ body{
 
     <!-- ═══ INTERAÇÕES ═══ -->
     <section class="view" id="tab-interacoes">
-      <div class="page-title">Interações</div>
+      <button class="volta" onclick="go('cadastro')">← Vestiário</button>
+      <div class="page-title">Mapa de química</div>
       <div class="chem-grid">
         <div>
           <div class="lbl">Química entre jogadores</div>
@@ -643,13 +647,11 @@ body{
       <div class="page-title" id="cadTitulo">Cadastro</div>
       <div class="cad-modo-info" id="cadModoInfo"></div>
       <div class="cad-aviso" id="cadAviso"></div>
-      <div class="cad-sec" id="cadVotacao"></div>
       <div class="cad-grid">
         <div class="cad-sec">
-          <div class="cad-head"><div class="lbl">Jogadores</div><button class="act primary" onclick="cadNovo()">＋ <span>Novo jogador</span></button></div>
+          <div class="cad-head"><div class="lbl">Jogadores</div><button class="act" onclick="abrirSala('imprensa')">＋ <span>Novo (Imprensa)</span></button></div>
           <input class="search" id="cadBusca" placeholder="Buscar jogador…" oninput="cad.busca=this.value;renderCadJog()">
           <div class="filters" id="cadFiltros"></div>
-          <div id="cadNovoBox"></div>
           <div id="cadJog"></div>
         </div>
         <div class="cad-sec">
@@ -671,6 +673,23 @@ body{
         <button onclick="abrirSala('imprensa')"><span class="ic">🎤</span><span><b>Sala de imprensa</b><small>Novo jogador e votação</small></span></button>
         <button onclick="abrirSala('trofeus')"><span class="ic">🏆</span><span><b>Sala de troféus</b><small>Copas e Copa ao vivo</small></span></button>
       </div>
+    </section>
+
+    <!-- ═══ FICHA DO JOGADOR (Vestiário › jogador) ═══ -->
+    <section class="view" id="tab-ficha">
+      <button class="volta" onclick="cadFechar()">← Vestiário</button>
+      <div id="fichaBox"></div>
+    </section>
+
+    <!-- ═══ SALA DE IMPRENSA: reforços e votação das notas ═══ -->
+    <section class="view" id="tab-imprensa">
+      <div class="page-title">🎤 Sala de imprensa</div>
+      <div class="cad-modo-info"><b>Tudo que sai para o grupo.</b> Apresente um reforço (jogador novo) e mande o link da votação das notas.</div>
+      <div class="cad-sec">
+        <div class="cad-head"><div class="lbl">Novo reforço</div><button class="act primary" onclick="cadNovo()">＋ <span>Cadastrar jogador</span></button></div>
+        <div id="cadNovoBox"></div>
+      </div>
+      <div class="cad-sec" id="cadVotacao"></div>
     </section>
 
     <!-- ═══ TROFÉUS: histórico das Copas, por jogador ═══ -->
@@ -1659,26 +1678,25 @@ function toggleTheme(){
   if(state.tab==='interacoes') renderChem();
   if(state.lastTeams) renderRadar();
 }
+// GR10 OS 5.1: a barra são as salas do Clube; cada sala agrupa as telas dela (g)
 const TABS = [
-  {k:'escritorio', ic:'🏟️', l:'Clube'},
-  {k:'sorteio', ic:'⚽', l:'Sorteio'},
-  {k:'elenco', ic:'👥', l:'Elenco'},
-  {k:'interacoes', ic:'🔗', l:'Interações'},
-  {k:'cadastro', ic:'📝', l:'Cadastro'},
-  {k:'trofeus', ic:'🏆', l:'Troféus'},
-  {k:'salvos', ic:'🗂️', l:'Salvos'},
+  {k:'escritorio', ic:'🏟️', l:'Clube', g:['escritorio']},
+  {k:'sorteio', ic:'⚽', l:'Campo', g:['sorteio','salvos']},
+  {k:'cadastro', ic:'👕', l:'Vestiário', g:['cadastro','ficha','interacoes','elenco']},
+  {k:'imprensa', ic:'🎤', l:'Imprensa', g:['imprensa']},
+  {k:'trofeus', ic:'🏆', l:'Troféus', g:['trofeus']},
 ];
 if(!(window.GR10Avatar && window.GR10Andarilhos)) TABS.splice(0,1);   // fora do gr10: sem o escritório
 function renderTabs(){
   document.getElementById('tabbar').innerHTML = TABS.map(t=>
-    `<button aria-selected="${t.k===state.tab}" onclick="go('${t.k}')"><span class="ic">${t.ic}</span><span class="tl">${t.l}</span></button>`).join('');
+    `<button aria-selected="${(t.g||[t.k]).includes(state.tab)}" onclick="go('${t.k}')"><span class="ic">${t.ic}</span><span class="tl">${t.l}</span></button>`).join('');
   const sn=document.getElementById('sidebarNav');
   if(sn) sn.innerHTML = TABS.map(t=>
-    `<button aria-selected="${t.k===state.tab}" onclick="go('${t.k}')"><span class="ic">${t.ic}</span>${t.l}</button>`).join('');
+    `<button aria-selected="${(t.g||[t.k]).includes(state.tab)}" onclick="go('${t.k}')"><span class="ic">${t.ic}</span>${t.l}</button>`).join('');
 }
 function go(tab, modo){
   state.tab = tab;
-  if(tab==='cadastro') document.getElementById('tab-cadastro').dataset.modo = modo||'tudo';
+
   document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
   document.getElementById('tab-'+tab).classList.add('active');
   renderTabs();
@@ -1688,6 +1706,8 @@ function go(tab, modo){
   if(tab==='salvos') buildSalvos();
   if(tab==='cadastro') renderCadastro();
   if(tab==='escritorio') escIniciar();
+  if(tab==='ficha') renderFicha();
+  if(tab==='imprensa'){ renderCadJog(); carregarVotacao(); }
   if(tab==='trofeus') renderTrofeus();
 }
 
@@ -2070,7 +2090,7 @@ function renderElenco(){
     return `<div class="ecard ${state.expandedId===p.id?'open':''}" onclick="toggleExpand(${p.id})">
       <div class="ecard-top">
         <span class="${notaClass(p.nota)} lg">${nd(p.nota)}</span>
-        <div class="info"><b>${esc(p.nome)}</b><span>${esc(p.posicao)}</span></div>
+        <div class="info"><b>${esc(p.nome)}</b><span>${p.apelidos&&p.apelidos.length?'“'+esc(p.apelidos.join('”, “'))+'” · ':''}${esc(p.posicao)}</span></div>
         <span class="ptag ${tag.c}">${tag.t}</span>
       </div>
       <div class="ecard-detail">${bars}
@@ -2312,15 +2332,12 @@ async function cadPut(url, body){
   return j;
 }
 function renderCadastro(){
-  const modo=document.getElementById('tab-cadastro').dataset.modo||'tudo', info=document.getElementById('cadModoInfo');
-  document.getElementById('cadTitulo').textContent = modo==='vestiario'?'👕 Vestiário':modo==='imprensa'?'🎤 Sala de imprensa':'Cadastro';
-  info.innerHTML = modo==='vestiario'
-    ? '<b>Elenco do clube.</b> Toque num jogador para ajustar os atributos e a química dele com cada um dos outros (joga bem junto, neutro, não combina, gera atrito). As regras de escolha também ficam aqui.<br><button class="act" style="flex:0 0 auto;padding:7px 12px" onclick="go(\'interacoes\')">🔗 Ver o mapa de química</button>'
-    : modo==='imprensa' ? '<b>Apresentação de reforços.</b> Cadastre um jogador novo e mande o link da votação das notas para o grupo.' : '';
+  document.getElementById('cadTitulo').textContent='👕 Vestiário';
+  document.getElementById('cadModoInfo').innerHTML='<b>Os jogadores do clube.</b> Toque num jogador para abrir a ficha: atributos, apelidos, química com cada um dos outros e o histórico nas Copas. As regras de escolha também ficam aqui.<br><button class="volta" style="margin:8px 0 0" onclick="go(\'interacoes\')">🔗 Mapa de química</button>';
   const av=document.getElementById('cadAviso');
   av.classList.toggle('show', !ELENCO);
   av.textContent='O cadastro só funciona dentro de gr10.com.br/fut, com login. Aqui você só consegue ver.';
-  renderCadJog(); renderRegras(); carregarVotacao();
+  renderCadJog(); renderRegras();
 }
 // ── Jogadores ──
 function renderCadFiltros(){
@@ -2336,21 +2353,22 @@ function renderCadJog(){
     return !q||norm(p.nome).includes(q);
   }).sort((a,b)=>a.p.nome.localeCompare(b.p.nome,'pt-BR'));
   document.getElementById('cadNovoBox').innerHTML = cad.aberto==='novo' ? editorJogador() : '';
-  document.getElementById('cadJog').innerHTML = lista.length ? lista.map(({p,i})=>cad.aberto===i ? editorJogador() : `
+  document.getElementById('cadJog').innerHTML = lista.length ? lista.map(({p,i})=>`
     <div class="cad-row ${p.ativo===false?'off':''}" onclick="cadAbrir(${i})">
       <span class="${notaClass(p.final?p.final.nota:p.nota)}">${nd(+(p.final?p.final.nota:p.nota).toFixed(1))}</span>
       <div class="info"><b>${esc(p.nome)}</b><span>${esc(p.posicao)}${p.notaGR===5?' · craque':''}${p.gol?' · 🧤':''}${p.velho?' · veterano':''}${p.final&&p.final.votos?` · ${p.final.votos} voto${p.final.votos>1?'s':''}`:''}</span></div>
       <span class="tagf ${p.ativo===false?'arq':p.freq?'freq':'ev'}">${p.ativo===false?'Arquivado':p.freq?'Frequente':'Eventual'}</span>
     </div>`).join('') : '<div style="color:var(--text-weak);font-size:13px;padding:10px 2px">Ninguém nesta lista.</div>';
 }
-function cadAbrir(i){ if(cad.salvando) return; cad.aberto=i; cad.rasc=JSON.parse(JSON.stringify(elencoBase()[i])); renderCadJog(); }
+function cadAbrir(i){ if(cad.salvando) return; cad.aberto=i; cad.rasc=JSON.parse(JSON.stringify(elencoBase()[i])); go('ficha'); }
+function cadRender(){ if(typeof cad.aberto==='number'&&state.tab==='ficha') renderFicha(); else renderCadJog(); }
 function cadNovo(){
   if(!ELENCO){ toast('Só dentro de gr10.com.br/fut'); return; }
   cad.aberto='novo'; cad.rasc={nome:'',posicao:'Meio',nota:3,notaGR:3,gol:false,velho:false,freq:false,ativo:true,ataque:3,defesa:3,vel:3,passe:3,chute:3,resist:3};
   cad.filtro='ativos'; renderCadJog(); document.getElementById('cadNovoBox').scrollIntoView({behavior:'smooth',block:'start'});
 }
-function cadFechar(){ cad.aberto=null; cad.rasc=null; renderCadJog(); }
-function rSet(k,v){ cad.rasc[k]=v; renderCadJog(); }
+function cadFechar(){ const ficha=typeof cad.aberto==='number'; cad.aberto=null; cad.rasc=null; if(ficha) go('cadastro'); else renderCadJog(); }
+function rSet(k,v){ cad.rasc[k]=v; cadRender(); }
 function rSlide(k,v,lid){ cad.rasc[k]=+v; cad.rasc.nota=Math.round(avgAttrs(cad.rasc)*100)/100; const e=document.getElementById(lid); if(e) e.textContent=v; const m=document.getElementById('rMedia'); if(m) m.textContent=cad.rasc.nota.toFixed(2).replace('.',','); }
 function editorJogador(){
   const r=cad.rasc, novo=cad.aberto==='novo', ro=!ELENCO?'disabled':'';
@@ -2358,7 +2376,9 @@ function editorJogador(){
   const sl=(k,l,min,max,st)=>`<div class="grng"><label>${l}</label><input type="range" min="${min}" max="${max}" step="${st}" value="${r[k]}" oninput="rSlide('${k}',this.value,'rv_${k}')" ${ro}><b id="rv_${k}">${k==='nota'?(+r[k]).toFixed(1).replace('.',','):r[k]}</b></div>`;
   return `<div class="cad-ed" onclick="event.stopPropagation()">
     <div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:15px">${novo?'Novo jogador':esc(r.nome)}</b><button class="act" style="flex:0 0 auto;padding:6px 10px" onclick="cadFechar()">✕</button></div>
-    ${novo?`<div class="cl">Nome</div><input type="text" maxlength="30" value="${esc(r.nome)}" oninput="cad.rasc.nome=this.value" placeholder="Como o pessoal chama">`:''}
+    <div class="cl">Nome</div><input type="text" maxlength="30" value="${esc(r.nome)}" oninput="cad.rasc.nome=this.value" placeholder="Como o pessoal chama" ${ro}>
+    <div class="cl">Apelidos (separe por vírgula)</div><input type="text" maxlength="200" value="${esc((r.apelidos||[]).join(', '))}" oninput="cad.rasc.apelidos=this.value.split(',').map(x=>x.trim()).filter(Boolean)" placeholder="Ex.: como aparece no Copa Fácil" ${ro}>
+    <div class="hint">O apelido liga o jogador aos nomes do Copa Fácil (Copa ao vivo e Sala de troféus).</div>
     <div class="cl">Frequência</div>${seg('freq',[[true,'⭐ Frequente'],[false,'Eventual']])}
     <div class="cl">Posição</div>${seg('posicao',[['Ataque','🎯 Ataque'],['Meio','🧠 Meio'],['Defesa','🛡️ Defesa']])}
     <div class="cl">Nível (5 = craque: os craques ficam em times diferentes)</div>${seg('notaGR',[[1,'1'],[2,'2'],[3,'3'],[4,'4'],[5,'5 ⭐']])}
@@ -2367,7 +2387,7 @@ function editorJogador(){
     ${r.final&&r.final.votos?`<div class="cad-final">Nota final no sorteio: <b>${r.final.nota.toFixed(2).replace('.',',')}</b> (você + ${r.final.votos} voto${r.final.votos>1?'s':''})<div class="hint" style="color:var(--text-sec)">Atributos finais: ${ATR6.map(([k,l])=>l.slice(0,3)+' '+r.final[k].toFixed(1).replace('.',',')).join(' · ')}</div></div>`:''}
     <div class="cl">Outros</div>
     <div class="gtogs"><button class="${r.gol?'on':''}" onclick="rSet('gol',${!r.gol})" ${ro}>🧤 Vai ao gol</button><button class="${r.velho?'on':''}" onclick="rSet('velho',${!r.velho})" ${ro}>👴 Veterano</button></div>
-    ${!novo?'<div class="hint">Para trocar o nome, peça ao Claude: a química entre os jogadores é guardada pelo nome.</div>':''}
+    ${!novo?'<div class="hint">Trocar o nome atualiza tudo junto: química, votos, regras e histórico das Copas.</div>':''}
     ${!novo&&QUIM?quimEditor(r.nome):''}
     <div class="cad-btns">
       <button class="ok" onclick="cadSalvarJog()" ${ro}>${novo?'Incluir jogador':'Salvar'}</button>
@@ -2391,15 +2411,17 @@ async function cadSalvarJog(){
   if(!r.nome){ alert('Escreva o nome do jogador.'); return; }
   const lista=JSON.parse(JSON.stringify(elencoBase())), novo=cad.aberto==='novo';
   if(lista.some((p,i)=>(novo||i!==cad.aberto)&&norm(p.nome)===norm(r.nome))){ alert('Já existe um jogador com esse nome.'); return; }
+  r.apelidos=(r.apelidos||[]).map(x=>String(x).trim()).filter(Boolean);
+  if(!novo&&lista[cad.aberto].nome!==r.nome&&!confirm(`Trocar "${lista[cad.aberto].nome}" por "${r.nome}"? O nome muda em tudo: química, votos, regras e histórico das Copas.`)) return;
   r.nota=Math.round(avgAttrs(r)*100)/100;
   if(novo) lista.push(r); else lista[cad.aberto]=r;
-  if(await salvarElenco(lista, novo?'Jogador incluído ✓':'Salvo ✓')){ cad.aberto=null; cad.rasc=null; renderCadJog(); }
+  if(await salvarElenco(lista, novo?'Jogador incluído ✓':'Salvo ✓')){ cad.aberto=null; cad.rasc=null; await recarregarQuimica(); if(novo) renderCadJog(); else go('cadastro'); }
 }
 async function cadArquivar(){
   const r=cad.rasc, arq=r.ativo!==false;
   if(arq&&!confirm(`Arquivar ${r.nome}? Ele some do sorteio e do elenco, mas fica guardado em "Arquivados" e pode voltar.`)) return;
   const lista=JSON.parse(JSON.stringify(elencoBase())); lista[cad.aberto]={...lista[cad.aberto], ativo:!arq};
-  if(await salvarElenco(lista, arq?'Arquivado':'Reativado ✓')){ cad.aberto=null; cad.rasc=null; renderCadJog(); }
+  if(await salvarElenco(lista, arq?'Arquivado':'Reativado ✓')){ cad.aberto=null; cad.rasc=null; go('cadastro'); }
 }
 // ── Votação das notas (página pública gr10.com.br/fut-notas/?c=...) ──
 const vot={dados:null, aberto:null, editando:null};
@@ -2514,6 +2536,29 @@ async function regraAtivar(i){ const l=JSON.parse(JSON.stringify(REGRAS)); l[i].
 async function regraExcluir(i){ if(!confirm('Excluir a regra "'+REGRAS[i].nome+'"?')) return; const l=JSON.parse(JSON.stringify(REGRAS)); l.splice(i,1); await salvarRegras(l, 'Regra excluída'); }
 
 // ═══════════════════════════════════════════
+// FICHA DO JOGADOR (Vestiário): editor + química + histórico nas Copas
+// ═══════════════════════════════════════════
+function renderFicha(){
+  const box=document.getElementById('fichaBox');
+  if(typeof cad.aberto!=='number'||!cad.rasc){ box.innerHTML='<div class="trof-hint">Escolha um jogador no Vestiário.</div>'; return; }
+  box.innerHTML=editorJogador()+fichaHistorico(cad.rasc.nome);
+  if(!HIST&&ELENCO&&!renderFicha.buscando){ renderFicha.buscando=true;
+    fetch('/api/fut/historico',{credentials:'same-origin',cache:'no-store'}).then(r=>r.ok?r.json():null).then(h=>{ renderFicha.buscando=false; if(h){ HIST=h; const e=document.getElementById('fichaHist'); if(e) e.outerHTML=fichaHistorico(cad.rasc?cad.rasc.nome:''); } }).catch(()=>{ renderFicha.buscando=false; }); }
+}
+function fichaHistorico(nome){
+  if(!HIST) return '<div class="ficha-hist" id="fichaHist"><h4>🏆 Nas Copas</h4><div class="trof-hint">Carregando…</div></div>';
+  const s=statsJogadores(HIST.copas||[]).find(x=>x.nome===nome);
+  if(!s) return '<div class="ficha-hist" id="fichaHist"><h4>🏆 Nas Copas</h4><div class="trof-hint">Ainda sem Copa guardada com ele. Se jogou com outro nome, ponha esse nome nos apelidos e atualize a Copa na Sala de troféus.</div></div>';
+  return `<div class="ficha-hist" id="fichaHist"><h4>🏆 Nas Copas</h4>
+    <div class="ficha-kpis"><div><b>${s.titulos}</b><span>títulos</span></div><div><b>${s.copas}</b><span>Copas</span></div><div><b>${s.j?Math.round(s.aprov*100)+'%':'–'}</b><span>aproveit.</span></div><div><b>${s.gols}</b><span>gols</span></div></div>
+    <div class="ficha-copas">${s.v} vitórias, ${s.e} empates e ${s.d} derrotas em ${s.j} jogos${s.finais?` · ${s.finais} final${s.finais>1?'is':''}`:''}${s.cart?` · ${s.cart} cartão${s.cart>1?'ões':''}`:''}${s.melhor?` · melhor colocação: ${s.melhor}º`:''}<br>${s.times.map(x=>`<span class="tdot" style="background:${x.cor}"></span>${esc(x.copa)}: ${esc(x.time)}`).join(' · ')}</div></div>`;
+}
+async function recarregarQuimica(){
+  try{ const r=await fetch('/api/fut/quimica',{credentials:'same-origin',cache:'no-store'}); if(r.ok){ const d=await r.json(); if(d&&d.pares) QUIM=d.pares; } }catch(e){}
+  HIST=null;   // nomes podem ter mudado: o histórico é relido quando precisar
+}
+
+// ═══════════════════════════════════════════
 // QUÍMICA EM 4 NÍVEIS (Vestiário › jogador)
 // ═══════════════════════════════════════════
 const QNOMES=[['bem','🤝 Bem'],['neutro','➖ Neutro'],['nao','↔️ Não'],['atrito','⚡ Atrito']];   // bem junto · neutro · não combina · gera atrito
@@ -2547,8 +2592,8 @@ const PAL_TIMES = ['#7cc13a','#f2c12e','#d32f2f','#ff8c1a','#2f6fd1','#8e44ad','
 function corTimeNome(n,i){ return COLETES[norm(n||'')] || PAL_TIMES[(i||0) % PAL_TIMES.length]; }
 function abrirSala(id){
   if(id==='campo') go('sorteio');
-  else if(id==='vestiario') go('cadastro','vestiario');
-  else if(id==='imprensa'){ go('cadastro','imprensa'); if(ELENCO&&cad.aberto!=='novo') cadNovo(); }
+  else if(id==='vestiario') go('cadastro');
+  else if(id==='imprensa') go('imprensa');
   else if(id==='trofeus') go('trofeus');
 }
 const ESC = {pronto:false};
