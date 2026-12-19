@@ -13,9 +13,12 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="/tema.js"></script>
 <script src="/avatar.js"></script>
 <script src="/andarilhos.js"></script>
 <style>
+/* dentro do gr10 o claro/escuro é o botão da barra lateral (GR10 OS 5.2): os botões do app somem */
+html.gr10-tema #themeBtn, html.gr10-tema #themeBtnSide{display:none!important}
 /* ═══ CLUBE (GR10 OS 4.73): escritório, troféus e química em 4 níveis ═══ */
 .esc-sub{color:var(--text-sec);font-size:13px;margin:-6px 0 12px}
 .esc-mapa{position:relative;margin:0 auto;width:100%;max-width:680px;border-radius:14px;overflow:hidden;box-shadow:var(--shadow-card);background:#0b1422}
@@ -1547,7 +1550,7 @@ const CHEM_DATA = {
 // ═══════════════════════════════════════════
 let numTimes = 3; // usado pelo algoritmo real
 const state = {
-  theme:'dark', tab:'sorteio',
+  theme:(window.GR10Tema&&GR10Tema.atual()==='claro')?'light':'dark', tab:'sorteio',
   numTeams:3, teamSizes:[5,5,5],
   selected:new Set(PLAYERS.filter(p=>p.freq).map(p=>p.id)),
   mode:'select', guestCount:0, guests:[],
@@ -1672,7 +1675,13 @@ function applyTheme(){
   if(txt) txt.textContent = dark ? 'Modo claro' : 'Modo escuro';
   document.querySelector('meta[name=theme-color]').setAttribute('content', cvar('--bg'));
 }
+// no gr10 o tema é um só (botão da barra lateral, /tema.js); fora dele (Netlify) o app usa o próprio botão
+if(window.GR10Tema){
+  document.documentElement.classList.add('gr10-tema');
+  window.addEventListener('gr10tema', e=>{ const t=e.detail==='claro'?'light':'dark'; if(t===state.theme) return; state.theme=t; applyTheme(); if(state.tab==='interacoes') renderChem(); if(state.lastTeams) renderRadar(); });
+}
 function toggleTheme(){
+  if(window.GR10Tema){ GR10Tema.alternar(); return; }
   state.theme = state.theme==='dark' ? 'light' : 'dark';
   applyTheme();
   if(state.tab==='interacoes') renderChem();
