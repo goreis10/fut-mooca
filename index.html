@@ -81,6 +81,32 @@ html.gr10-tema #themeBtn, html.gr10-tema #themeBtnSide{display:none!important}
 .trof-vivo .ic{font-size:30px}
 .trof-scroll{overflow-x:auto}
 .trof-hint{font-size:12px;color:var(--text-sec);margin-top:8px;line-height:1.45}
+/* evolução das previsões (GR10 OS 5.4) */
+.evo{margin-top:12px;border-top:1px solid var(--line);padding-top:10px}
+.evo h4{font-size:14px;margin-bottom:8px}
+.evo-ctl{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.evo-ctl .gtogs button{font-size:11.5px;padding:5px 9px}
+.evo-leg{display:flex;flex-wrap:wrap;gap:4px 6px;margin-bottom:4px}
+.evo-leg button{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--line);background:var(--surface2);color:var(--text);border-radius:999px;padding:3px 9px;font-size:11.5px;font-weight:600;cursor:pointer}
+.evo-leg button.on{border-color:var(--accent)}
+.evo-leg svg{flex:none}
+.evo-box{position:relative}
+.evo-box svg{display:block;touch-action:pan-y;max-width:100%}
+.evo-box svg text{fill:var(--text-sec);font-family:inherit}
+.evo-box svg text.fim{fill:var(--text);font-weight:700}
+.evo-box svg .grade{stroke:var(--line)}
+.evo-tip{position:absolute;top:6px;pointer-events:none;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:7px 9px;font-size:11.5px;line-height:1.45;min-width:160px;box-shadow:var(--shadow-card);display:none;z-index:3}
+.evo-tip .ln{display:flex;align-items:center;gap:6px}.evo-tip .ln em{margin-left:auto;font-style:normal;font-weight:700;padding-left:8px}
+.evo-frase{font-size:12.5px;line-height:1.5;color:var(--text);margin:8px 0}
+.evo-jogos{width:100%;border-collapse:collapse;font-size:11.5px}
+.evo-jogos td,.evo-jogos th{padding:6px 3px;border-bottom:1px solid var(--line);text-align:center}
+.evo-jogos th{font-size:10px;color:var(--text-weak);text-transform:uppercase}
+.evo-jogos td.l,.evo-jogos th.l{text-align:left}
+.evo-m3{display:flex;height:11px;border-radius:3px;overflow:hidden;min-width:80px}
+.evo-m3 div{height:100%}
+.evo-tag{display:inline-block;border-radius:5px;padding:1px 6px;font-size:10px;font-weight:700;margin-top:2px}
+.evo-tag.z{background:var(--text);color:var(--bg)}.evo-tag.f{background:color-mix(in srgb,var(--good) 22%,transparent);color:var(--good)}
+.evo details{font-size:12px;margin-top:6px}.evo details summary{cursor:pointer;color:var(--text-sec)}
 
 /* ═══════════════════════════════════════════
    FUT MOOCA — tema moderno "Pelada Noturna\"
@@ -2876,6 +2902,7 @@ function desenharTrofeus(){
       const mm=(c.jogos||[]).filter(j=>j.fase!=='grupos'&&j.g1!=null);
       if(mm.length) h+=`<div class="trof-hint">${mm.map(j=>`<b>${j.fase==='final'?'Final':'Semi'}:</b> ${esc(nomeT(j.t1))} ${j.g1} × ${j.g2} ${esc(nomeT(j.t2))}${j.p1!=null?` (pênaltis ${j.p1} × ${j.p2})`:''}`).join(' · ')}</div>`;
     }
+    h+=`<div class="evo" id="evo-${esc(c.id)}"><h4>📈 Como as previsões mudaram</h4><div class="trof-hint">Carregando…</div></div>`;
     h+=`<div class="trof-btns">${c.evento?`<button onclick="trofImportar('${esc(c.evento)}',${c.edicao||'null'},this)">↻ Atualizar do Copa Fácil</button>`:''}${c.fonte?`<button onclick="window.open('${esc(c.fonte)}','_blank','noopener')">Abrir no Copa Fácil</button>`:''}<button class="perigo" onclick="trofApagar('${esc(c.id)}','${esc(c.nome).replace(/'/g,'')}')">Apagar</button></div></div>`;
   }
   // guardar outra Copa
@@ -2883,7 +2910,92 @@ function desenharTrofeus(){
     <div class="trof-imp"><input id="trofLink" placeholder="copafacil.com/-xxxxx" autocomplete="off"><input id="trofEd" type="number" min="1" max="99" placeholder="Edição"><button onclick="trofImportar(document.getElementById('trofLink').value, +document.getElementById('trofEd').value||null, this)">Guardar</button></div>
     <div class="trof-hint">Copa antiga que não está no Copa Fácil? Mande fotos, prints ou uma planilha ao Claude que ele cadastra aqui. O histórico é só informativo: a previsão das Copas continua usando as notas do Cadastro.</div></div>`;
   box.innerHTML=h;
+  copas.forEach(evoCarregar);
 }
+
+// ═══ Evolução das previsões de cada Copa (GR10 OS 5.4): calculada na VPS (evolucao.py), só porcentagens ═══
+const EVO={};
+// cor de cada time no gráfico: o tom do colete, em passos validados para cada tema; linhas alternam contínua/tracejada (ordem da legenda)
+const EVO_COR={claro:{vermelho:'#b71c1c',laranja:'#e67e00',verde:'#2e7d32',azul:'#1565c0',amarelo:'#9e7c00',limao:'#00897b',branco:'#6a4ce2'},
+               escuro:{vermelho:'#eb6263',laranja:'#e76624',verde:'#0aac23',azul:'#338ced',amarelo:'#d28e05',limao:'#00a888',branco:'#9887ef'}};
+function evoCor(nome){
+  const k=norm(nome||''), t=state.theme==='light'?EVO_COR.claro:EVO_COR.escuro;
+  const ali={'tigres':'vermelho','galinha trombadinha':'laranja','mamelodi':'verde','manchester united':'azul','chelsea':'amarelo'};
+  if(ali[k]) return t[ali[k]];
+  if(k.startsWith('verde limao')) return t.limao;
+  for(const w of ['vermelho','laranja','verde','azul','amarelo','branco']) if(k.startsWith(w)) return t[w];
+  return corTimeNome(nome,0);
+}
+const evoPc=p=>p>=0.995?'100%':p>0&&p<0.005?'<1%':Math.round(p*100)+'%';
+async function evoCarregar(c){
+  const el=document.getElementById('evo-'+c.id); if(!el) return;
+  try{ const r=await fetch('/api/fut/historico/'+encodeURIComponent(c.id)+'/evolucao',{credentials:'same-origin',cache:'no-store'});
+    if(!r.ok) throw new Error(r.status===404?'Ainda calculando (leva um minuto depois de guardar a Copa).':'Erro '+r.status);
+    EVO[c.id]={d:await r.json(), c, q:'camp', m:'gr10', foco:null}; evoRender(c.id);
+  }catch(e){ el.innerHTML='<h4>📈 Como as previsões mudaram</h4><div class="trof-hint">'+esc(e.message)+'</div>'; }
+}
+function evoRotulo(E,k){ if(k===0) return 'início'; const j=E.d.jogos[k-1]; if(j.fase==='semi') return 'S'+(k-E.d.ngrupos); if(j.fase==='final') return 'F'; return String(k); }
+function evoJogo(E,k){ if(k===0) return 'Antes do 1º jogo'; const j=E.d.jogos[k-1], T=E.d.times, cu=x=>CURTO_T(T[x]);
+  return (j.fase==='final'?'Final':j.fase==='semi'?'Semi':'Jogo '+k)+': '+cu(j.t1)+' '+j.g1+' × '+j.g2+' '+cu(j.t2)+(j.p1!=null?' (pên. '+j.p1+' × '+j.p2+')':''); }
+function CURTO_T(n){ return ({'Galinha Trombadinha':'Galinha','Manchester United':'Man. United'})[n]||n; }
+function evoRender(id){
+  const E=EVO[id], el=document.getElementById('evo-'+id); if(!E||!el) return;
+  const d=E.d, T=d.times, S=d.modelos[E.m].serie, n=S.length, ordem=(E.c.colocacao||T.map((_,i)=>i)).map(String);
+  const dash=i=>i%2?'6 4':'';
+  const W=Math.max(300,Math.round(el.clientWidth||320)), H=Math.round(Math.min(300,Math.max(220,W*.62))), mL=34, mR=W<420?80:96, mT=12, mB=26, iw=W-mL-mR, ih=H-mT-mB;
+  const X=k=>mL+iw*k/(n-1), Y=p=>mT+ih*(1-p);
+  let g='';
+  for(const v of [0,.25,.5,.75,1]) g+=`<line class="grade" x1="${mL}" x2="${W-mR}" y1="${Y(v)}" y2="${Y(v)}" stroke-width="1"/><text x="${mL-5}" y="${Y(v)+4}" text-anchor="end" font-size="10">${v*100}%</text>`;
+  for(let k=0;k<n;k++) g+=`<text x="${X(k)}" y="${H-8}" text-anchor="middle" font-size="9.5" font-weight="${k>d.ngrupos?700:400}">${evoRotulo(E,k)}</text>`;
+  if(d.ngrupos<n-1) g+=`<line class="grade" x1="${X(d.ngrupos)}" x2="${X(d.ngrupos)}" y1="${mT}" y2="${H-mB}" stroke-dasharray="3 3"/><text x="${X(d.ngrupos)+4}" y="${mT+9}" font-size="9">mata-mata</text>`;
+  const linhas=ordem.slice().sort((a,b)=>(a===E.foco)-(b===E.foco));
+  for(const t of linhas){
+    const i=ordem.indexOf(t), cor=evoCor(T[+t]), op=E.foco&&E.foco!==t?0.22:1, sw=E.foco===t?3.5:2.2;
+    g+=`<g opacity="${op}"><polyline points="${S.map((m,k)=>X(k).toFixed(1)+','+Y(m[t][E.q]).toFixed(1)).join(' ')}" fill="none" stroke="${cor}" stroke-width="${sw}" stroke-dasharray="${dash(i)}" stroke-linejoin="round" stroke-linecap="round"/>`;
+    S.forEach((m,k)=>{ g+=`<circle cx="${X(k)}" cy="${Y(m[t][E.q])}" r="2.8" fill="${cor}"/>`; });
+    g+='</g>';
+  }
+  const fim=ordem.filter(t=>S[n-1][t][E.q]>=0.01).map(t=>({t,y:Y(S[n-1][t][E.q])})).sort((a,b)=>a.y-b.y);
+  for(let i=1;i<fim.length;i++) if(fim[i].y-fim[i-1].y<12) fim[i].y=fim[i-1].y+12;
+  fim.forEach(f=>{ g+=`<text class="fim" x="${W-mR+5}" y="${f.y+4}" font-size="10.5">${esc(CURTO_T(T[+f.t]))} ${evoPc(S[n-1][f.t][E.q])}</text>`; });
+  g+=`<line class="cruz" x1="0" x2="0" y1="${mT}" y2="${H-mB}" stroke="currentColor" stroke-width="1" opacity="0"/><rect class="alvo" x="${mL-6}" y="0" width="${iw+12}" height="${H}" fill="transparent"/>`;
+  const mini=(i,cor)=>`<svg width="18" height="6"><line x1="1" x2="17" y1="3" y2="3" stroke="${cor}" stroke-width="2.5" stroke-dasharray="${i%2?'4 3':''}"/></svg>`;
+  // frase-resumo
+  const ch=E.c.campeao, serie=ch!=null?S.map(m=>m[String(ch)].camp):null;
+  let frase='';
+  if(serie&&E.c.finalizada){
+    const ini=S[0], favI=ordem.slice().sort((a,b)=>ini[b].camp-ini[a].camp)[0], kmin=serie.slice(0,-1).indexOf(Math.min(...serie.slice(0,-1))), af=S[n-2], favF=ordem.slice().sort((a,b)=>af[b].camp-af[a].camp)[0];
+    frase=`Antes de começar, o favorito era o <b>${esc(CURTO_T(T[+favI]))}</b> (${evoPc(ini[favI].camp)}) e o ${esc(CURTO_T(T[ch]))} tinha ${evoPc(serie[0])}. `+
+      (kmin>0?`No pior momento, depois do ${esc(evoJogo(E,kmin).replace(/^Jogo (\d+): /,'jogo $1 (').replace(/^(Semi|Final): /,'$1 ('))+')'}, o <b>${esc(CURTO_T(T[ch]))}</b> chegou a ${evoPc(serie[kmin])}. `:'')+
+      (+favF!==ch?`Antes da final, o favorito era o ${esc(CURTO_T(T[+favF]))} (${evoPc(af[favF].camp)}). Deu ${esc(CURTO_T(T[ch]))}.`:`O favorito antes da final confirmou: ${esc(CURTO_T(T[ch]))}.`);
+  }
+  // o que se esperava de cada jogo
+  const P=d.modelos[E.m].previsoes;
+  let tj=`<tr><th>#</th><th class="l">Jogo</th><th>Antes (V·E·D)</th><th>Placar</th></tr>`;
+  d.jogos.forEach((j,i)=>{ const p=P[i]; if(!p) return; const o=j.g1>j.g2?'v':j.g1<j.g2?'d':'e', mx=Math.max(p.v,p.e,p.d);
+    const tag=p[o]<0.30?`<span class="evo-tag z">zebra ${evoPc(p[o])}</span>`:p[o]===mx?`<span class="evo-tag f">favorito ✓</span>`:'';
+    tj+=`<tr><td>${evoRotulo(E,i+1)}</td><td class="l">${esc(CURTO_T(T[j.t1]))} × ${esc(CURTO_T(T[j.t2]))}</td><td><div class="evo-m3"><div style="width:${p.v*100}%;background:${evoCor(T[j.t1])}"></div><div style="width:${p.e*100}%;background:var(--text-weak)"></div><div style="width:${p.d*100}%;background:${evoCor(T[j.t2])}"></div></div><div style="font-size:9.5px;color:var(--text-sec)">${evoPc(p.v)} · ${evoPc(p.e)} · ${evoPc(p.d)}</div></td><td><b>${j.g1} × ${j.g2}</b>${j.p1!=null?`<div style="font-size:9.5px;color:var(--text-sec)">pên. ${j.p1} × ${j.p2}</div>`:''}${tag?'<div>'+tag+'</div>':''}</td></tr>`; });
+  let td=`<tr><th class="l">Momento</th>${ordem.map(t=>`<th>${esc(CURTO_T(T[+t]))}</th>`).join('')}</tr>`;
+  S.forEach((m,k)=>{ td+=`<tr><td class="l">${esc(evoJogo(E,k))}</td>${ordem.map(t=>`<td>${evoPc(m[t][E.q])}</td>`).join('')}</tr>`; });
+  el.innerHTML=`<h4>📈 Como as previsões mudaram</h4>
+    <div class="evo-ctl"><div class="gtogs">${[['camp','Campeão'],['final','Final'],['semi','Semi']].map(([k,l])=>`<button class="${E.q===k?'on':''}" onclick="EVO['${id}'].q='${k}';evoRender('${id}')">${l}</button>`).join('')}</div>
+      <div class="gtogs">${[['gr10','Modelo GR10'],['casa','Casa de apostas']].map(([k,l])=>`<button class="${E.m===k?'on':''}" onclick="EVO['${id}'].m='${k}';evoRender('${id}')">${l}</button>`).join('')}</div></div>
+    <div class="evo-leg">${ordem.map((t,i)=>`<button class="${E.foco===t?'on':''}" onclick="EVO['${id}'].foco=EVO['${id}'].foco==='${t}'?null:'${t}';evoRender('${id}')">${mini(i,evoCor(T[+t]))}${esc(CURTO_T(T[+t]))}</button>`).join('')}</div>
+    <div class="evo-box"><svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Chance de cada time, antes do primeiro jogo e depois de cada jogo">${g}</svg><div class="evo-tip"></div></div>
+    ${frase?`<div class="evo-frase">${frase}</div>`:''}
+    <div style="overflow-x:auto"><table class="evo-jogos">${tj}</table></div>
+    <details><summary>Ver os números em tabela</summary><div style="overflow-x:auto"><table class="evo-jogos">${td}</table></div></details>
+    <div class="trof-hint">Antes de cada jogo, a Copa foi simulada ${d.n_sim.toLocaleString('pt-BR')} vezes com o que se sabia até ali (notas do Cadastro + gols do dia; Casa de apostas = Elo e linha de gols; empates raros). Zebra = o que aconteceu tinha menos de 30% de chance. Toque num time para destacar a linha dele.</div>`;
+  const svg=el.querySelector('svg'), tip=el.querySelector('.evo-tip'), cruz=el.querySelector('.cruz'), alvo=el.querySelector('.alvo'), box=el.querySelector('.evo-box');
+  const mostrar=ev=>{ const r=svg.getBoundingClientRect(), x=(ev.clientX-r.left)*W/r.width, k=Math.max(0,Math.min(n-1,Math.round((x-mL)/iw*(n-1))));
+    cruz.setAttribute('x1',X(k)); cruz.setAttribute('x2',X(k)); cruz.setAttribute('opacity','.45');
+    tip.innerHTML='<b>'+esc(evoJogo(E,k))+'</b>'+ordem.map(t=>[t,S[k][t][E.q]]).sort((a,b)=>b[1]-a[1]).map(([t,p])=>`<div class="ln">${mini(ordem.indexOf(t),evoCor(T[+t]))}${esc(CURTO_T(T[+t]))}<em>${evoPc(p)}</em></div>`).join('');
+    tip.style.display='block'; const px=X(k)/W*r.width; tip.style.left=Math.max(2,Math.min(box.clientWidth-tip.offsetWidth-2,px+(px>box.clientWidth/2?-tip.offsetWidth-10:10)))+'px'; };
+  alvo.addEventListener('pointermove',mostrar); alvo.addEventListener('pointerdown',mostrar);
+  alvo.addEventListener('pointerleave',()=>{ tip.style.display='none'; cruz.setAttribute('opacity','0'); });
+}
+addEventListener('resize',()=>{ if(state.tab==='trofeus') Object.keys(EVO).forEach(evoRender); });
+addEventListener('gr10tema',()=>setTimeout(()=>{ if(state.tab==='trofeus') Object.keys(EVO).forEach(evoRender); },60));
 async function trofImportar(link, edicao, btn){
   if(!link||!String(link).trim()){ alert('Cole o link do Copa Fácil.'); return; }
   const t=btn?btn.textContent:''; if(btn){ btn.disabled=true; btn.textContent='Lendo o Copa Fácil…'; }
