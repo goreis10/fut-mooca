@@ -2853,7 +2853,7 @@ function desenharTrofeus(){
   if(st.length){
     h+=`<div class="trof-card"><h3>👤 Ranking dos jogadores</h3><div class="sub">Somado por jogador em todas as Copas guardadas (${copas.length}). V/E/D no tempo normal; pênaltis contam como empate. Gols e cartões só quando o organizador marcou o autor.</div>
       <div class="trof-scroll"><table class="trof-tab"><tr><th class="l">Jogador</th><th>Copas</th><th>🏆</th><th>Finais</th><th>J</th><th>V</th><th>E</th><th>D</th><th>Aprov.</th><th>⚽</th><th>🟨</th></tr>
-      ${st.map((s,i)=>`<tr class="${s.titulos?'top':''}"><td class="l">${s.times.map(x=>`<span class="tdot" style="background:${x.cor}" title="${esc(x.copa+' · '+x.time)}"></span>`).join('')}${esc(s.nome)}</td><td>${s.copas}</td><td>${s.titulos||''}</td><td>${s.finais||''}</td><td>${s.j}</td><td>${s.v}</td><td>${s.e}</td><td>${s.d}</td><td>${s.j?Math.round(s.aprov*100)+'%':'–'}</td><td>${s.gols||''}</td><td>${s.cart||''}</td></tr>`).join('')}</table></div></div>`;
+      ${st.map((s,i)=>`<tr class="${s.titulos?'top':''}"><td class="l">${esc(s.nome)}</td><td>${s.copas}</td><td>${s.titulos||''}</td><td>${s.finais||''}</td><td>${s.j}</td><td>${s.v}</td><td>${s.e}</td><td>${s.d}</td><td>${s.j?Math.round(s.aprov*100)+'%':'–'}</td><td>${s.gols||''}</td><td>${s.cart||''}</td></tr>`).join('')}</table></div></div>`;
   }
   // uma ficha por Copa
   for(const c of copas){
