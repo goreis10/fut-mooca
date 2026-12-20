@@ -81,6 +81,12 @@ html.gr10-tema #themeBtn, html.gr10-tema #themeBtnSide{display:none!important}
 .trof-vivo .ic{font-size:30px}
 .trof-scroll{overflow-x:auto}
 .trof-hint{font-size:12px;color:var(--text-sec);margin-top:8px;line-height:1.45}
+.trof-abas{position:sticky;top:0;z-index:4;background:var(--bg);display:flex;gap:6px;overflow-x:auto;width:0;min-width:100%;scrollbar-width:none;padding:2px 0 10px;margin-bottom:4px}
+.trof-abas::-webkit-scrollbar{display:none}
+.trof-abas button,.trof-abas a{flex:none;display:flex;flex-direction:column;align-items:flex-start;gap:1px;border:1px solid var(--line);background:var(--surface);color:var(--text);border-radius:12px;padding:7px 12px;cursor:pointer;text-decoration:none}
+.trof-abas b{font-size:13px;white-space:nowrap}.trof-abas small{font-size:10.5px;color:var(--text-sec)}
+.trof-abas button.on{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.trof-abas button.on small{color:var(--accent-ink);opacity:.8}
 /* evolução das previsões (GR10 OS 5.4) */
 .evo{margin-top:12px;border-top:1px solid var(--line);padding-top:10px}
 .evo h4{font-size:14px;margin-bottom:8px}
@@ -2838,7 +2844,7 @@ function escMontar(){
 let HIST=null;
 async function renderTrofeus(){
   const box=document.getElementById('trofeusBox');
-  box.innerHTML=trofVivo()+'<div class="trof-card"><div class="sub">Carregando o histórico…</div></div>';
+  box.innerHTML='<div class="trof-card"><div class="sub">Carregando o histórico…</div></div>';
   try{ const r=await fetch('/api/fut/historico',{credentials:'same-origin',cache:'no-store'}); if(!r.ok) throw new Error(r.status); HIST=await r.json(); }
   catch(e){ HIST=null; }
   desenharTrofeus();
@@ -2871,9 +2877,9 @@ function statsJogadores(copas){
 }
 function desenharTrofeus(){
   const box=document.getElementById('trofeusBox');
-  let h=trofVivo();
-  if(!HIST){ box.innerHTML=h+'<div class="trof-card"><div class="sub">O histórico só abre dentro de gr10.com.br/fut, com login.</div></div>'; return; }
+  if(!HIST){ box.innerHTML=trofVivo()+'<div class="trof-card"><div class="sub">O histórico só abre dentro de gr10.com.br/fut, com login.</div></div>'; return; }
   const copas=(HIST.copas||[]).slice().sort((a,b)=>(b.edicao||0)-(a.edicao||0));
+  const sec={}; let h='';
   // ranking por jogador
   const st=statsJogadores(copas);
   if(st.length){
@@ -2881,8 +2887,9 @@ function desenharTrofeus(){
       <div class="trof-scroll"><table class="trof-tab"><tr><th class="l">Jogador</th><th>Copas</th><th>🏆</th><th>Finais</th><th>J</th><th>V</th><th>E</th><th>D</th><th>Aprov.</th><th>⚽</th><th>🟨</th></tr>
       ${st.map((s,i)=>`<tr class="${s.titulos?'top':''}"><td class="l">${esc(s.nome)}</td><td>${s.copas}</td><td>${s.titulos||''}</td><td>${s.finais||''}</td><td>${s.j}</td><td>${s.v}</td><td>${s.e}</td><td>${s.d}</td><td>${s.j?Math.round(s.aprov*100)+'%':'–'}</td><td>${s.gols||''}</td><td>${s.cart||''}</td></tr>`).join('')}</table></div></div>`;
   }
+  sec.ranking=h||'<div class="trof-card"><div class="sub">Ainda não há Copas guardadas.</div></div>';
   // uma ficha por Copa
-  for(const c of copas){
+  for(const c of copas){ h='';
     const T=c.times||[], nomeT=i=>i!=null&&T[i]?T[i].nome:'?', dotT=i=>`<span class="tdot" style="background:${corTimeNome(nomeT(i),i)}"></span>`;
     const jogs=i=>(T[i]&&T[i].jogadores||[]).map(j=>j.cadastro||j.nome).join(', ');
     const art=(c.gols||[]).slice().sort((a,b)=>b.n-a.n), topG=art.length?art[0].n:0, artilheiros=art.filter(g=>g.n===topG);
@@ -2904,14 +2911,22 @@ function desenharTrofeus(){
     }
     h+=`<div class="evo" id="evo-${esc(c.id)}"><h4>📈 Como as previsões mudaram</h4><div class="trof-hint">Carregando…</div></div>`;
     h+=`<div class="trof-btns">${c.evento?`<button onclick="trofImportar('${esc(c.evento)}',${c.edicao||'null'},this)">↻ Atualizar do Copa Fácil</button>`:''}${c.fonte?`<button onclick="window.open('${esc(c.fonte)}','_blank','noopener')">Abrir no Copa Fácil</button>`:''}</div></div>`;
+  sec[c.id]=h;
   }
+  h='';
   // guardar outra Copa
   h+=`<div class="trof-card"><h3>➕ Guardar outra Copa</h3><div class="sub">Cole o link do campeonato no Copa Fácil. Os dados ficam guardados por jogador: os times mudam todo ano, o histórico de cada um continua.</div>
     <div class="trof-imp"><input id="trofLink" placeholder="copafacil.com/-xxxxx" autocomplete="off"><input id="trofEd" type="number" min="1" max="99" placeholder="Edição"><button onclick="trofImportar(document.getElementById('trofLink').value, +document.getElementById('trofEd').value||null, this)">Guardar</button></div>
     <div class="trof-hint">Copa antiga que não está no Copa Fácil? Mande fotos, prints ou uma planilha ao Claude que ele cadastra aqui. O histórico é só informativo: a previsão das Copas continua usando as notas do Cadastro.</div></div>`;
-  box.innerHTML=h;
-  copas.forEach(evoCarregar);
+  sec.nova=h;
+  // uma seção por Copa, com os botões no topo (GR10 OS 5.5)
+  const abas=copas.map(c=>({k:c.id, l:'🏆 '+(c.edicao?c.edicao+'ª Copa':c.nome), s:c.data?c.data.slice(0,4):''})).concat([{k:'ranking', l:'👤 Ranking', s:'todas'}, {k:'nova', l:'➕ Guardar', s:'outra Copa'}]);
+  if(!TROF_ABA||!abas.some(x=>x.k===TROF_ABA)) TROF_ABA=copas.length?copas[0].id:'ranking';
+  box.innerHTML=`<div class="trof-abas">${abas.map(x=>`<button class="${x.k===TROF_ABA?'on':''}" onclick="trofAba('${esc(x.k)}')"><b>${esc(x.l)}</b><small>${esc(x.s)}</small></button>`).join('')}<a class="trof-ab-vivo" href="/copa/"><b>📺 Ao vivo</b><small>página da Copa</small></a></div>`+(sec[TROF_ABA]||'');
+  const sel=copas.find(c=>c.id===TROF_ABA); if(sel) evoCarregar(sel);
 }
+let TROF_ABA=(()=>{ try{ return localStorage.getItem('fut_trof_aba'); }catch(e){ return null; } })();
+function trofAba(k){ TROF_ABA=k; try{ localStorage.setItem('fut_trof_aba',k); }catch(e){} desenharTrofeus(); const sc=document.getElementById('screen'); if(sc) sc.scrollTop=0; }
 
 // ═══ Evolução das previsões de cada Copa (GR10 OS 5.4): calculada na VPS (evolucao.py), só porcentagens ═══
 const EVO={};
@@ -3002,7 +3017,7 @@ async function trofImportar(link, edicao, btn){
   try{
     const r=await fetch('/api/fut/historico/importar',{method:'POST',credentials:'same-origin',headers:{'content-type':'application/json'},body:JSON.stringify({link:String(link).trim(), edicao:edicao||undefined})});
     const j=await r.json().catch(()=>({})); if(!r.ok) throw new Error(j.erro||('Erro '+r.status));
-    toast('Copa guardada ✓'); await renderTrofeus();
+    toast('Copa guardada ✓'); if(j.copa&&j.copa.id){ TROF_ABA=j.copa.id; try{ localStorage.setItem('fut_trof_aba',TROF_ABA); }catch(e){} } await renderTrofeus();
   }catch(e){ alert('Não guardou: '+e.message); if(btn){ btn.disabled=false; btn.textContent=t; } }
 }
 async function trofApagar(id, nome){
