@@ -542,6 +542,36 @@ body{
 .cad-chips button{padding:6px 10px;border-radius:16px;border:1px solid var(--line);background:var(--surface2);color:var(--text-sec);font-size:12.5px;font-weight:600;cursor:pointer;}
 .cad-chips button.on{border-color:var(--accent);color:var(--text);background:color-mix(in srgb,var(--accent) 16%,var(--surface2));}
 @media(min-width:1000px){ .cad-grid{display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:start;} }
+
+/* ═══ Visual do gr10 (GR10 OS 5.7): dentro do gr10 o Fut Mooca segue o padrão dos outros andares (HQ, Claudius, Insper).
+   Só vale com html.gr10-tema (posto pelo /tema.js do gr10); a cópia da Netlify continua com o visual próprio. ═══ */
+html.gr10-tema *{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",Roboto,sans-serif}
+html.gr10-tema body{padding:0;display:block;background:radial-gradient(1100px 460px at 50% -200px,rgba(242,179,61,.10),transparent 70%),var(--bg)}
+html.gr10-tema .sidebar{display:none!important}
+html.gr10-tema .shell{display:block;height:auto;overflow:visible}
+html.gr10-tema .app{width:100%;max-width:none;height:100dvh;min-height:0;border-radius:0;box-shadow:none;background:transparent}
+html.gr10-tema .appbar{display:flex!important;order:0;background:transparent;border-bottom:0;padding:22px 16px 6px;max-width:760px;width:100%;margin:0 auto}
+html.gr10-tema .appbar .crest{display:none}
+html.gr10-tema .appbar .wm b{font-size:22px;font-weight:700;letter-spacing:-.01em;text-transform:none}
+html.gr10-tema .appbar .wm b em{font-style:normal;font-weight:700;color:var(--accent)}
+html.gr10-tema .tabbar{display:flex!important;position:static;order:1;flex:none;gap:6px;padding:6px 16px 10px;max-width:760px;width:100%;margin:0 auto;background:transparent;border:0;box-shadow:none;overflow-x:auto;scrollbar-width:none}
+html.gr10-tema .tabbar::-webkit-scrollbar{display:none}
+html.gr10-tema .tabbar button{flex:1 0 auto;flex-direction:row;justify-content:center;gap:0;padding:9px 10px;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+html.gr10-tema .tabbar .ic{display:none}
+html.gr10-tema .tabbar .tl{font-size:13px;font-weight:600;color:var(--text-sec)}
+html.gr10-tema .tabbar button[aria-selected="true"]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,transparent)}
+html.gr10-tema .tabbar button[aria-selected="true"] .tl{color:var(--accent)}
+html.gr10-tema .screen{order:2}
+html.gr10-tema .view{max-width:760px;margin:0 auto;padding:8px 16px 48px}
+html.gr10-tema .page-title{font-size:18px;font-weight:700;margin-bottom:12px}
+html.gr10-tema #tab-escritorio .page-title,html.gr10-tema .esc-leg{display:none}
+html.gr10-tema .esc-sub{margin:0 0 14px;color:var(--text-sec);font-size:14px;line-height:1.45}
+html.gr10-tema .esc-mapa{border-radius:6px;box-shadow:0 0 0 2px var(--line)}
+html.gr10-tema .esc-sala{border-radius:4px}
+html.gr10-tema .esc-sala span{left:50%;top:auto;bottom:5px;transform:translateX(-50%);font:600 12px/1.3 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;color:#fff;background:rgba(15,27,45,.88);border:1px solid #263A55;border-radius:6px;padding:1px 8px}
+html.gr10-tema .esc-sala:hover,html.gr10-tema .esc-sala:focus-visible{box-shadow:inset 0 0 0 3px var(--accent);background:rgba(242,179,61,.08);outline:none}
+html.gr10-tema .esc-sala:hover span,html.gr10-tema .esc-sala:focus-visible span{background:rgba(15,27,45,.88);color:#fff}
+html.gr10-tema .trof-abas{top:0}
 </style>
 </head>
 <body>
@@ -706,7 +736,7 @@ body{
     <!-- ═══ CLUBE: escritório em pixel art (só dentro do gr10) ═══ -->
     <section class="view" id="tab-escritorio">
       <div class="page-title">Clube Fut Mooca</div>
-      <div class="esc-sub">Toque numa sala.</div>
+      <div class="esc-sub">Toque numa sala para entrar. O campo abre o sorteio dos times; o vestiário, o elenco com atributos e química; a imprensa cadastra reforços e cuida da votação das notas; a sala de troféus guarda as Copas.</div>
       <div class="esc-mapa" id="escMapa"><canvas id="escPlanta" aria-label="Escritório do Fut Mooca: campo, vestiário, sala de imprensa e sala de troféus"></canvas><div id="escSalas"></div></div>
       <div class="esc-leg">
         <button onclick="abrirSala('campo')"><span class="ic">⚽</span><span><b>Campo</b><small>Sorteio dos times</small></span></button>
@@ -1716,6 +1746,7 @@ function applyTheme(){
 // no gr10 o tema é um só (botão da barra lateral, /tema.js); fora dele (Netlify) o app usa o próprio botão
 if(window.GR10Tema){
   document.documentElement.classList.add('gr10-tema');
+  document.querySelectorAll('.appbar .wm').forEach(w=>{ w.innerHTML='<b>Fut Mooca <em>· Clube do GR10 · 9º andar</em></b>'; });
   window.addEventListener('gr10tema', e=>{ const t=e.detail==='claro'?'light':'dark'; if(t===state.theme) return; state.theme=t; applyTheme(); if(state.tab==='interacoes') renderChem(); if(state.lastTeams) renderRadar(); });
 }
 function toggleTheme(){
@@ -2657,10 +2688,10 @@ const ESC = {pronto:false};
 function escIniciar(){ if(!ESC_OK) return; if(!ESC.pronto){ try{ escMontar(); ESC.pronto=true; }catch(e){ console.error(e); return; } } ESC.ajustar(); }
 function escMontar(){
   const AV=window.GR10Avatar, M=3, CW=100, W=M*2+CW*2;
-  const RC={id:'campo',nome:'⚽ Campo',x:M,y:M,w:CW*2,h:108};
-  const RV={id:'vestiario',nome:'👕 Vestiário',x:M,y:RC.y+RC.h,w:CW*2,h:90};
-  const RI={id:'imprensa',nome:'🎤 Imprensa',x:M,y:RV.y+RV.h,w:CW,h:88};
-  const RT={id:'trofeus',nome:'🏆 Troféus',x:M+CW,y:RV.y+RV.h,w:CW,h:88};
+  const RC={id:'campo',nome:'Campo',x:M,y:M,w:CW*2,h:108};
+  const RV={id:'vestiario',nome:'Vestiário',x:M,y:RC.y+RC.h,w:CW*2,h:90};
+  const RI={id:'imprensa',nome:'Imprensa',x:M,y:RV.y+RV.h,w:CW,h:88};
+  const RT={id:'trofeus',nome:'Troféus',x:M+CW,y:RV.y+RV.h,w:CW,h:88};
   const SALAS=[RC,RV,RI,RT], H=RI.y+RI.h+M;
   const cv=document.getElementById('escPlanta'); cv.width=W*2; cv.height=H*2;
   const gv=cv.getContext('2d'), lo=document.createElement('canvas'); lo.width=W; lo.height=H;
