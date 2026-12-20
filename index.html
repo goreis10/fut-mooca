@@ -43,6 +43,12 @@ html.gr10-tema #themeBtn, html.gr10-tema #themeBtnSide{display:none!important}
 .ficha-copas{font-size:12.5px;color:var(--text-sec);line-height:1.6}
 .quim{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}
 .quim-res{font-size:12px;color:var(--text-sec);margin:4px 0 8px}
+.qfiltro{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 8px}
+.qfiltro button{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:999px;border:1px solid var(--line);background:var(--surface2);color:var(--text);font-size:12px;font-weight:700;cursor:pointer}
+.qfiltro button b{min-width:20px;text-align:center;border-radius:999px;padding:0 6px;background:var(--bg);font-size:11.5px}
+.qfiltro button.on{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.qfiltro button.on b{background:rgba(0,0,0,.18);color:var(--accent-ink)}
+.qfiltro button.q-bem:not(.on) b{color:#1f9d57}.qfiltro button.q-nao:not(.on) b{color:#c98a00}.qfiltro button.q-atrito:not(.on) b{color:#d84545}
 .quim-busca{width:100%;margin:4px 0 8px}
 .qrow{padding:7px 0;border-bottom:1px solid var(--line)}
 .qrow:last-child{border-bottom:0}
@@ -2608,18 +2614,26 @@ function quimEditor(nome){
   const outros=elencoBase().filter(p=>p.ativo!==false&&p.nome!==nome).map(p=>p.nome).sort((a,b)=>a.localeCompare(b,'pt-BR'));
   const cont={bem:0,neutro:0,nao:0,atrito:0}; outros.forEach(o=>cont[quimNivel(nome,o)]++);
   return `<div class="quim"><div class="cl">Química com os outros</div>
-    <div class="quim-res">🤝 ${cont.bem} joga bem junto · ➖ ${cont.neutro} neutro · ↔️ ${cont.nao} não combina · ⚡ ${cont.atrito} atrito</div>
+    <div class="qfiltro">${[['todos','Todos',outros.length]].concat(QFILTRO_NOMES.map(([k,l])=>[k,l,cont[k]])).map(([k,l,n])=>`<button type="button" class="q-${k} ${QFILTRO===k?'on':''}" data-f="${k}" onclick="quimFiltroNivel(this)">${l} <b>${n}</b></button>`).join('')}</div>
     <input class="search quim-busca" placeholder="Buscar jogador…" oninput="quimFiltrar(this)">
-    <div class="quim-lista">${outros.map(o=>{ const lv=quimNivel(nome,o); return `<div class="qrow" data-n="${esc(norm(o))}"><b>${esc(o)}</b><div class="qseg" data-a="${esc(nome)}" data-b="${esc(o)}">${QNOMES.map(([k,l])=>`<button type="button" class="q-${k} ${lv===k?'on':''}" data-n="${k}" onclick="quimSet(this)" ${ELENCO?'':'disabled'}>${l}</button>`).join('')}</div></div>`; }).join('')}</div>
+    <div class="quim-lista">${outros.map(o=>{ const lv=quimNivel(nome,o); return `<div class="qrow" data-n="${esc(norm(o))}" data-lv="${lv}" ${QFILTRO!=='todos'&&lv!==QFILTRO?'style="display:none"':''}><b>${esc(o)}</b><div class="qseg" data-a="${esc(nome)}" data-b="${esc(o)}">${QNOMES.map(([k,l])=>`<button type="button" class="q-${k} ${lv===k?'on':''}" data-n="${k}" onclick="quimSet(this)" ${ELENCO?'':'disabled'}>${l}</button>`).join('')}</div></div>`; }).join('')}</div>
     <div class="hint">O sorteio e o Claudeto usam esses níveis. Cada toque já fica salvo.</div></div>`;
 }
-function quimFiltrar(inp){ const q=norm(inp.value||''); inp.parentNode.querySelectorAll('.qrow').forEach(r=>{ r.style.display=!q||r.dataset.n.includes(q)?'':'none'; }); }
+// filtro por nível (botões com o número de jogadores de cada um) + busca por nome
+let QFILTRO='todos';
+const QFILTRO_NOMES=[['bem','🤝 Bem junto'],['neutro','➖ Neutro'],['nao','↔️ Não combina'],['atrito','⚡ Atrito']];
+function quimAplicar(box){ const q=norm((box.querySelector('.quim-busca')||{}).value||'');
+  box.querySelectorAll('.qrow').forEach(r=>{ r.style.display=(!q||r.dataset.n.includes(q))&&(QFILTRO==='todos'||r.dataset.lv===QFILTRO)?'':'none'; }); }
+function quimFiltrar(inp){ quimAplicar(inp.closest('.quim')); }
+function quimFiltroNivel(btn){ QFILTRO=btn.dataset.f; const box=btn.closest('.quim'); box.querySelectorAll('.qfiltro button').forEach(b=>b.classList.toggle('on',b===btn)); quimAplicar(box); }
+function quimContar(box){ const c={todos:0,bem:0,neutro:0,nao:0,atrito:0}; box.querySelectorAll('.qrow').forEach(r=>{ c.todos++; c[r.dataset.lv]++; });
+  box.querySelectorAll('.qfiltro button').forEach(b=>{ const e=b.querySelector('b'); if(e) e.textContent=c[b.dataset.f]; }); }
 async function quimSet(btn){
   const seg=btn.closest('.qseg'), a=seg.dataset.a, b=seg.dataset.b, nv=btn.dataset.n, antes=quimNivel(a,b);
   if(nv===antes) return;
   const marca=k=>seg.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x.dataset.n===k));
   marca(nv); seg.querySelectorAll('button').forEach(x=>x.disabled=true);
-  try{ const j=await cadPut('/api/fut/quimica',{a,b,nivel:nv}); QUIM=j.pares; toast('Química salva ✓'); if(state.lastTeams) renderResult(); }
+  try{ const j=await cadPut('/api/fut/quimica',{a,b,nivel:nv}); QUIM=j.pares; const row=seg.closest('.qrow'); if(row) row.dataset.lv=nv; quimContar(seg.closest('.quim')); toast('Química salva ✓'); if(state.lastTeams) renderResult(); }
   catch(e){ marca(antes); alert('Não salvou: '+e.message); }
   finally{ seg.querySelectorAll('button').forEach(x=>x.disabled=false); }
 }
