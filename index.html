@@ -2910,7 +2910,7 @@ function desenharTrofeus(){
       if(mm.length) h+=`<div class="trof-hint">${mm.map(j=>`<b>${j.fase==='final'?'Final':'Semi'}:</b> ${esc(nomeT(j.t1))} ${j.g1} × ${j.g2} ${esc(nomeT(j.t2))}${j.p1!=null?` (pênaltis ${j.p1} × ${j.p2})`:''}`).join(' · ')}</div>`;
     }
     h+=`<div class="evo" id="evo-${esc(c.id)}"><h4>📈 Como as previsões mudaram</h4><div class="trof-hint">Carregando…</div></div>`;
-    h+=`<div class="trof-btns">${c.evento?`<button onclick="trofImportar('${esc(c.evento)}',${c.edicao||'null'},this)">↻ Atualizar do Copa Fácil</button>`:''}${c.fonte?`<button onclick="window.open('${esc(c.fonte)}','_blank','noopener')">Abrir no Copa Fácil</button>`:''}</div></div>`;
+    h+=`<div class="trof-btns">${c.evento&&!c.finalizada?`<button onclick="trofImportar('${esc(c.evento)}',${c.edicao||'null'},this)">↻ Atualizar do Copa Fácil</button>`:''}${c.fonte?`<button onclick="window.open('${esc(c.fonte)}','_blank','noopener')">Abrir no Copa Fácil</button>`:''}</div></div>`;
   sec[c.id]=h;
   }
   h='';
