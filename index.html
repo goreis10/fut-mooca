@@ -97,12 +97,12 @@ html.gr10-tema #themeBtn, html.gr10-tema #themeBtnSide{display:none!important}
 .evo-leg button.on{border-color:var(--accent)}
 .evo-leg svg{flex:none}
 .evo-box{position:relative}
-.evo-box svg{display:block;touch-action:pan-y;max-width:100%}
+.evo-box>svg{display:block;touch-action:pan-y;width:100%;height:auto}
 .evo-box svg text{fill:var(--text-sec);font-family:inherit}
 .evo-box svg text.fim{fill:var(--text);font-weight:700}
 .evo-box svg .grade{stroke:var(--line)}
 .evo-tip{position:absolute;top:6px;pointer-events:none;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:7px 9px;font-size:11.5px;line-height:1.45;min-width:160px;box-shadow:var(--shadow-card);display:none;z-index:3}
-.evo-tip .ln{display:flex;align-items:center;gap:6px}.evo-tip .ln em{margin-left:auto;font-style:normal;font-weight:700;padding-left:8px}
+.evo-tip .ln{display:flex;align-items:center;gap:6px;white-space:nowrap}.evo-tip .ln svg{flex:none}.evo-tip .ln em{margin-left:auto;font-style:normal;font-weight:700;padding-left:8px}
 .evo-frase{font-size:12.5px;line-height:1.5;color:var(--text);margin:8px 0}
 .evo-jogos{width:100%;border-collapse:collapse;font-size:11.5px}
 .evo-jogos td,.evo-jogos th{padding:6px 3px;border-bottom:1px solid var(--line);text-align:center}
@@ -2957,7 +2957,7 @@ function evoRender(id){
   const E=EVO[id], el=document.getElementById('evo-'+id); if(!E||!el) return;
   const d=E.d, T=d.times, S=d.modelos[E.m].serie, n=S.length, ordem=(E.c.colocacao||T.map((_,i)=>i)).map(String);
   const dash=i=>i%2?'6 4':'';
-  const W=Math.max(300,Math.round(el.clientWidth||320)), H=Math.round(Math.min(300,Math.max(220,W*.62))), mL=34, mR=W<420?80:96, mT=12, mB=26, iw=W-mL-mR, ih=H-mT-mB;
+  const W=Math.max(300,Math.round(el.clientWidth||320)), H=Math.round(Math.min(300,Math.max(220,W*.62))), mL=32, mR=10, mT=12, mB=26, iw=W-mL-mR, ih=H-mT-mB;
   const X=k=>mL+iw*k/(n-1), Y=p=>mT+ih*(1-p);
   let g='';
   for(const v of [0,.25,.5,.75,1]) g+=`<line class="grade" x1="${mL}" x2="${W-mR}" y1="${Y(v)}" y2="${Y(v)}" stroke-width="1"/><text x="${mL-5}" y="${Y(v)+4}" text-anchor="end" font-size="10">${v*100}%</text>`;
@@ -2970,9 +2970,7 @@ function evoRender(id){
     S.forEach((m,k)=>{ g+=`<circle cx="${X(k)}" cy="${Y(m[t][E.q])}" r="2.8" fill="${cor}"/>`; });
     g+='</g>';
   }
-  const fim=ordem.filter(t=>S[n-1][t][E.q]>=0.01).map(t=>({t,y:Y(S[n-1][t][E.q])})).sort((a,b)=>a.y-b.y);
-  for(let i=1;i<fim.length;i++) if(fim[i].y-fim[i-1].y<12) fim[i].y=fim[i-1].y+12;
-  fim.forEach(f=>{ g+=`<text class="fim" x="${W-mR+5}" y="${f.y+4}" font-size="10.5">${esc(CURTO_T(T[+f.t]))} ${evoPc(S[n-1][f.t][E.q])}</text>`; });
+  // (sem rótulos no fim das linhas: a legenda e o toque mostram os números; assim o gráfico usa a largura toda)
   g+=`<line class="cruz" x1="0" x2="0" y1="${mT}" y2="${H-mB}" stroke="currentColor" stroke-width="1" opacity="0"/><rect class="alvo" x="${mL-6}" y="0" width="${iw+12}" height="${H}" fill="transparent"/>`;
   const mini=(i,cor)=>`<svg width="18" height="6"><line x1="1" x2="17" y1="3" y2="3" stroke="${cor}" stroke-width="2.5" stroke-dasharray="${i%2?'4 3':''}"/></svg>`;
   // frase-resumo
@@ -3001,7 +2999,7 @@ function evoRender(id){
     <div style="overflow-x:auto"><table class="evo-jogos">${tj}</table></div>
     <details><summary>Ver os números em tabela</summary><div style="overflow-x:auto"><table class="evo-jogos">${td}</table></div></details>
     <div class="trof-hint">Antes de cada jogo, a Copa foi simulada ${d.n_sim.toLocaleString('pt-BR')} vezes com o que se sabia até ali (notas do Cadastro + gols do dia; Casa de apostas = Elo e linha de gols; empates raros). Zebra = o que aconteceu tinha menos de 30% de chance. Toque num time para destacar a linha dele.</div>`;
-  const svg=el.querySelector('svg'), tip=el.querySelector('.evo-tip'), cruz=el.querySelector('.cruz'), alvo=el.querySelector('.alvo'), box=el.querySelector('.evo-box');
+  const svg=el.querySelector('.evo-box>svg'), tip=el.querySelector('.evo-tip'), cruz=el.querySelector('.cruz'), alvo=el.querySelector('.alvo'), box=el.querySelector('.evo-box');
   const mostrar=ev=>{ const r=svg.getBoundingClientRect(), x=(ev.clientX-r.left)*W/r.width, k=Math.max(0,Math.min(n-1,Math.round((x-mL)/iw*(n-1))));
     cruz.setAttribute('x1',X(k)); cruz.setAttribute('x2',X(k)); cruz.setAttribute('opacity','.45');
     tip.innerHTML='<b>'+esc(evoJogo(E,k))+'</b>'+ordem.map(t=>[t,S[k][t][E.q]]).sort((a,b)=>b[1]-a[1]).map(([t,p])=>`<div class="ln">${mini(ordem.indexOf(t),evoCor(T[+t]))}${esc(CURTO_T(T[+t]))}<em>${evoPc(p)}</em></div>`).join('');
