@@ -2903,7 +2903,7 @@ function desenharTrofeus(){
       if(mm.length) h+=`<div class="trof-hint">${mm.map(j=>`<b>${j.fase==='final'?'Final':'Semi'}:</b> ${esc(nomeT(j.t1))} ${j.g1} × ${j.g2} ${esc(nomeT(j.t2))}${j.p1!=null?` (pênaltis ${j.p1} × ${j.p2})`:''}`).join(' · ')}</div>`;
     }
     h+=`<div class="evo" id="evo-${esc(c.id)}"><h4>📈 Como as previsões mudaram</h4><div class="trof-hint">Carregando…</div></div>`;
-    h+=`<div class="trof-btns">${c.evento?`<button onclick="trofImportar('${esc(c.evento)}',${c.edicao||'null'},this)">↻ Atualizar do Copa Fácil</button>`:''}${c.fonte?`<button onclick="window.open('${esc(c.fonte)}','_blank','noopener')">Abrir no Copa Fácil</button>`:''}<button class="perigo" onclick="trofApagar('${esc(c.id)}','${esc(c.nome).replace(/'/g,'')}')">Apagar</button></div></div>`;
+    h+=`<div class="trof-btns">${c.evento?`<button onclick="trofImportar('${esc(c.evento)}',${c.edicao||'null'},this)">↻ Atualizar do Copa Fácil</button>`:''}${c.fonte?`<button onclick="window.open('${esc(c.fonte)}','_blank','noopener')">Abrir no Copa Fácil</button>`:''}</div></div>`;
   }
   // guardar outra Copa
   h+=`<div class="trof-card"><h3>➕ Guardar outra Copa</h3><div class="sub">Cole o link do campeonato no Copa Fácil. Os dados ficam guardados por jogador: os times mudam todo ano, o histórico de cada um continua.</div>
