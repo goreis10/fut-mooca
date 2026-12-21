@@ -1746,7 +1746,7 @@ function applyTheme(){
 // no gr10 o tema é um só (botão da barra lateral, /tema.js); fora dele (Netlify) o app usa o próprio botão
 if(window.GR10Tema){
   document.documentElement.classList.add('gr10-tema');
-  document.querySelectorAll('.appbar .wm').forEach(w=>{ w.innerHTML='<b>Fut Mooca <em>· Clube do GR10 · 9º andar</em></b>'; });
+  document.querySelectorAll('.appbar .wm').forEach(w=>{ w.innerHTML='<b>Fut Mooca <em>· Clube do GR10 · 10º andar</em></b>'; });
   window.addEventListener('gr10tema', e=>{ const t=e.detail==='claro'?'light':'dark'; if(t===state.theme) return; state.theme=t; applyTheme(); if(state.tab==='interacoes') renderChem(); if(state.lastTeams) renderRadar(); });
 }
 function toggleTheme(){
