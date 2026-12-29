@@ -16,6 +16,8 @@
 <script src="/tema.js"></script>
 <script src="/avatar.js"></script>
 <script src="/andarilhos.js"></script>
+<script src="/gr10.js"></script>
+<script src="/analise-botao.js"></script>
 <style>
 /* dentro do gr10 o claro/escuro é o botão da barra lateral (GR10 OS 5.2): os botões do app somem */
 html.gr10-tema #themeBtn, html.gr10-tema #themeBtnSide{display:none!important}
@@ -560,6 +562,9 @@ html.gr10-tema .tabbar button{flex:1 0 auto;flex-direction:row;justify-content:c
 html.gr10-tema .tabbar .ic{display:none}
 html.gr10-tema .tabbar .tl{font-size:13px;font-weight:600;color:var(--text-sec)}
 html.gr10-tema .tabbar button[aria-selected="true"]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,transparent)}
+/* o destaque desliza de uma sala para a outra (GR10.marcador, GR10 OS 6.5) */
+html.gr10-tema .tabbar.gr10-com-m{position:relative}html.gr10-tema .tabbar.gr10-com-m button{position:relative;z-index:1;background:transparent}html.gr10-tema .tabbar.gr10-com-m button[aria-selected="true"]{border-color:transparent;background:none}
+.tabbar .gr10-m{position:absolute;left:0;top:0;z-index:0;border-radius:8px;border:1px solid var(--accent);background:color-mix(in srgb,var(--accent) 14%,transparent);pointer-events:none;opacity:0}
 html.gr10-tema .tabbar button[aria-selected="true"] .tl{color:var(--accent)}
 html.gr10-tema .screen{order:2}
 html.gr10-tema .view{max-width:760px;margin:0 auto;padding:8px 16px 48px}
@@ -1798,6 +1803,12 @@ function renderTabs(){
   if(sn) sn.innerHTML = TABS.map(t=>
     `<button aria-selected="${(t.g||[t.k]).includes(state.tab)}" onclick="go('${t.k}')"><span class="ic">${t.ic}</span>${t.l}</button>`).join('');
 }
+/* agente trabalhando (só dentro do gr10): o passo vem do servidor (na fila, lendo) */
+function claudetoAgora(box,o){
+  const el=box.querySelector('.ag-cx'), t0=Date.now(); let st='na fila'; if(!el||!window.GR10Agente) return ()=>{};
+  const ag=GR10Agente(el), pinta=()=>{ const s=Math.round((Date.now()-t0)/1000), f=st==='na fila'; ag.passo({tipo:f?'fila':'escrever',texto:f?'O Claudeto está chegando':o.texto,sub:o.leva+(s>4?' Já são '+s+' s.':'')}); };
+  pinta(); const r=setInterval(()=>{ if(!el.isConnected) return clearInterval(r); pinta(); },1000); return x=>{ if(x){ st=x; pinta(); } };
+}
 function go(tab, modo){
   state.tab = tab;
 
@@ -1964,7 +1975,8 @@ async function sortear(){
   const res=document.getElementById('results'), box=document.getElementById('sorteioBox');
   res.style.display='block'; res.classList.add('esperando'); document.getElementById('claudetoBox').innerHTML='';
   const t0=Date.now();
-  box.innerHTML='<div class="lbl">Claudeto Ancelotti</div><div class="panel"><b><span class="spin"></span>O Claudeto está montando os times… <span id="sorteioSeg"></span></b><div style="color:var(--text-sec);font-size:13px;margin-top:6px;line-height:1.45">Ele recebe as sugestões do computador e pesa química, posições, veteranos e as regras do Cadastro. Leva de 30 segundos a 1 minuto e meio.</div><button class="btn-sec" onclick="usarLocal()">⚡ Não quero esperar: usar o sorteio rápido</button></div>';
+  box.innerHTML='<div class="lbl">Claudeto Ancelotti</div><div class="panel"><div class="ag-cx"></div>'+(window.GR10Agente?'':'<b><span class="spin"></span>O Claudeto está montando os times… <span id="sorteioSeg"></span></b>')+'<div style="color:var(--text-sec);font-size:13px;margin-top:6px;line-height:1.45">Ele recebe as sugestões do computador e pesa química, posições, veteranos e as regras do Cadastro.'+(window.GR10Agente?'':' Leva de 30 segundos a 1 minuto e meio.')+'</div><button class="btn-sec" onclick="usarLocal()">⚡ Não quero esperar: usar o sorteio rápido</button></div>';
+  const passoIA=claudetoAgora(box,{texto:'O Claudeto está montando os times',leva:'Leva de 30 segundos a 1 minuto e meio.'});
   rolarResultado();
   const relogio=setInterval(()=>{ const e=document.getElementById('sorteioSeg'); if(my!==sorteioRun||!e){ clearInterval(relogio); return; } e.textContent='('+Math.round((Date.now()-t0)/1000)+' s)'; },1000);
   window.usarLocal=()=>{ if(my!==sorteioRun) return; sorteioRun++; aplicarTimes(local.teams);
@@ -1980,7 +1992,7 @@ async function sortear(){
     let out=null, fails=0;
     for(let k=0;k<90&&my===sorteioRun;k++){
       await new Promise(o=>setTimeout(o,2500));
-      try{ const q=await fetch('/api/fut/claudeto/'+j.id,{credentials:'same-origin',cache:'no-store'}); out=await q.json(); fails=0; if(out.status==='pronto'||out.status==='erro') break; }
+      try{ const q=await fetch('/api/fut/claudeto/'+j.id,{credentials:'same-origin',cache:'no-store'}); out=await q.json(); fails=0; passoIA(out.status); if(out.status==='pronto'||out.status==='erro') break; }
       catch(e){ if(++fails>=8) return reserva('A conexão caiu enquanto o Claudeto pensava.'); }
     }
     if(my!==sorteioRun) return;
@@ -2055,7 +2067,8 @@ let claudetoRun=0;
 async function pedirClaudeto(){
   if(!state.lastTeams){ toast('Sorteie os times primeiro'); return; }
   const my=++claudetoRun, box=document.getElementById('claudetoBox');
-  box.innerHTML='<div class="lbl">Claudeto Ancelotti</div><div class="panel"><b>🧠 O Claudeto está analisando os times…</b><div style="color:var(--text-sec);font-size:13px;margin-top:4px">Leva uns 20 a 40 segundos. Pode tocar em Claudeto de novo para recomeçar.</div></div>';
+  box.innerHTML='<div class="lbl">Claudeto Ancelotti</div><div class="panel"><div class="ag-cx"></div>'+(window.GR10Agente?'':'<b>🧠 O Claudeto está analisando os times…</b>')+'<div style="color:var(--text-sec);font-size:13px;margin-top:8px">'+(window.GR10Agente?'':'Leva uns 20 a 40 segundos. ')+'Pode tocar em Claudeto de novo para recomeçar.</div></div>';
+  const passoIA=claudetoAgora(box,{texto:'O Claudeto está analisando os times',leva:'Leva uns 20 a 40 segundos.'});
   const falha=(msg)=>{ if(my!==claudetoRun) return; box.innerHTML='<div class="lbl">Claudeto Ancelotti</div><div class="panel"><div style="color:var(--text-sec)">'+esc(msg)+(location.hostname.indexOf('gr10.com.br')<0?' (O Claudeto só funciona dentro de gr10.com.br/fut.)':'')+'</div><button class="act primary" style="margin-top:10px" onclick="pedirClaudeto()">🧠 Tentar de novo</button></div>'; };
   try{
     let r,j; try{ r=await fetch('/api/fut/claudeto',{method:'POST',credentials:'same-origin',headers:{'content-type':'application/json'},body:JSON.stringify(claudetoPayload())}); j=await r.json(); }
@@ -2064,7 +2077,7 @@ async function pedirClaudeto(){
     let res=null, fails=0;
     for(let k=0;k<80&&my===claudetoRun;k++){
       await new Promise(o=>setTimeout(o,2500));
-      try{ const q=await fetch('/api/fut/claudeto/'+j.id,{credentials:'same-origin',cache:'no-store'}); res=await q.json(); fails=0; if(res.status==='pronto'||res.status==='erro') break; }
+      try{ const q=await fetch('/api/fut/claudeto/'+j.id,{credentials:'same-origin',cache:'no-store'}); res=await q.json(); fails=0; passoIA(res.status); if(res.status==='pronto'||res.status==='erro') break; }
       catch(e){ if(++fails>=8) return falha('A conexão caiu enquanto o Claudeto pensava. Toque em tentar de novo.'); }
     }
     if(my!==claudetoRun) return;
@@ -3124,6 +3137,7 @@ async function trofApagar(id, nome){
 // ═══════════════════════════════════════════
 applyTheme();
 renderTabs();
+if(document.documentElement.classList.contains('gr10-tema') && window.GR10 && GR10.marcador) GR10.marcador(document.getElementById('tabbar'));
 renderNumTeams(); renderSizeRows(); renderChips(); renderGuestCount();
 renderFilters();
 updateSelCount();
