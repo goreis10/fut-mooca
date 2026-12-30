@@ -2761,6 +2761,7 @@ function escMontar(){
   const cv=document.getElementById('escPlanta'); cv.width=W*2; cv.height=H*2;
   const gv=cv.getContext('2d'), lo=document.createElement('canvas'); lo.width=W; lo.height=H;
   const g=lo.getContext('2d'), saida=gv.createImageData(W*2,H*2), o32=new Uint32Array(saida.data.buffer);
+  AV.ligar(g,W,H);   // g.hd: as pessoas entram já no dobro, por cima dos móveis
   const parado = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   function escala2x(){   // Scale2x: dobra o pixel art arredondando as diagonais, sem borrar (mesmo do HQ)
     const s32=new Uint32Array(g.getImageData(0,0,W,H).data.buffer), W2=W*2;
@@ -2775,14 +2776,10 @@ function escMontar(){
   function semente(txt){ let h=2166136261; for(const ch of String(txt)){ h^=ch.charCodeAt(0); h=Math.imul(h,16777619); } return ()=>{ h=Math.imul(h^(h>>>15),2246822507); h=Math.imul(h^(h>>>13),3266489909); h^=h>>>16; return (h>>>0)/4294967296; }; }
   // avatar automático de cada jogador (fixo pelo nome); a camisa vira o colete do time
   const avatarDe=(nome,camisa)=>{ const a=AV.completar(AV.sortear(semente('fut:'+nome))); if(camisa){ a.camisa=camisa; } return a; };
-  const SPR={};
-  function spr(c){ const k=JSON.stringify(c); if(SPR[k]) return SPR[k]; const f=AV.variante(AV.FRENTE,c,true), cs=AV.variante(AV.COSTAS,c,false);
-    return (SPR[k]={pal:AV.paletaHex(c), f, c:cs, pf:f.slice(0,21).concat(AV.passo(c)), pc:cs.slice(0,21).concat(AV.passo(c))}); }
-  function pintaRows(rows,pal,x0,y0){ for(let y=0;y<rows.length;y++){ const ln=rows[y]; for(let x=0;x<ln.length;x++){ const ch=ln[x]; if(ch!=='.'&&ch!==' '){ g.fillStyle=pal[ch]; g.fillRect(x0+x,y0+y,1,1); } } } }
+  const deJogo=a=>{ a.parteCima='camiseta'; a.parteBaixo='shorts'; return a; };   // quem joga: camiseta (o colete do time) e shorts
   function boneco(c,x,y,dir,t,anda){
-    const S=spr(c), fr=anda&&Math.floor(t/150)%2, rows=fr?(dir==='c'?S.pc:S.pf):(dir==='c'?S.c:S.f);
-    const x0=Math.round(x-7), y0=Math.round(y-rows.length)-(fr?1:0);
-    g.fillStyle='rgba(0,0,0,.28)'; g.fillRect(x0+2,Math.round(y)-1,10,2); pintaRows(rows,S.pal,x0,y0);
+    g.fillStyle='rgba(0,0,0,.28)'; g.fillRect(Math.round(x-5),Math.round(y)-1,10,2);
+    g.hd.pessoa(c, dir, anda?1+Math.floor(t/110)%4:0, x-7, y-28);
   }
   // quem aparece: jogadores frequentes do elenco (avatares automáticos)
   const nomes=(()=>{ const l=(typeof PLAYERS!=='undefined'?PLAYERS:[]).filter(p=>p.freq!==false).map(p=>p.nome); const rnd=semente('clube'); for(let i=l.length-1;i>0;i--){ const j=Math.floor(rnd()*(i+1)); [l[i],l[j]]=[l[j],l[i]]; } while(l.length<16) l.push('Jogador '+l.length); return l; })();
@@ -2791,16 +2788,16 @@ function escMontar(){
   /* ── CAMPO: 5 contra 5, bola de verdade (y = altura dos pés) ── */
   const F={x0:RC.x+9, x1:RC.x+RC.w-9, y0:RC.y+33, y1:RC.y+RC.h-4}, cyF=Math.round((F.y0+F.y1)/2), BOCA=11;
   let corA=coresC[0], corB=coresC[2], placarA=0, placarB=0, festa=0, kickoff=0;
-  const goleiro=c=>{ const a=AV.completar(c); a.camisa='#17171c'; return a; };
+  const goleiro=c=>{ const a=AV.completar(c); a.camisa='#17171c'; a.parteCima='camisa'; return a; };   // goleiro de manga comprida
   const time=(lado,cor,off)=>[0,1,2,3,4].map(k=>{ const nm=nomes[off+k];
     const base=[[0,0],[34,-16],[34,16],[66,-9],[72,13]][k], hx=lado<0?F.x0+5+base[0]:F.x1-5-base[0], hy=cyF+base[1];
-    return {nome:nm, gk:k===0, lado, hx, hy, x:hx, y:hy, cfg:k===0?goleiro(avatarDe(nm)):avatarDe(nm,cor), dir:'f', anda:false}; });
+    return {nome:nm, gk:k===0, lado, hx, hy, x:hx, y:hy, cfg:k===0?goleiro(deJogo(avatarDe(nm))):deJogo(avatarDe(nm,cor)), dir:'frente', anda:false}; });
   const TA=time(-1,corA,0), TB=time(1,corB,5);
   const bola={x:(F.x0+F.x1)/2, y:cyF, vx:0, vy:0, cd:0};
   function trocarTimes(){ const i=Math.floor(Math.random()*coresC.length); let j=Math.floor(Math.random()*coresC.length); if(j===i) j=(i+2)%coresC.length; corA=coresC[i]; corB=coresC[j];
-    TA.forEach(p=>{ if(!p.gk) p.cfg=avatarDe(p.nome,corA); }); TB.forEach(p=>{ if(!p.gk) p.cfg=avatarDe(p.nome,corB); }); }
+    TA.forEach(p=>{ if(!p.gk) p.cfg=deJogo(avatarDe(p.nome,corA)); }); TB.forEach(p=>{ if(!p.gk) p.cfg=deJogo(avatarDe(p.nome,corB)); }); }
   const limY=y=>Math.max(F.y0+8,Math.min(F.y1,y));
-  function mover(p,tx,ty,vel,dt){ ty=limY(ty); const dx=tx-p.x, dy=ty-p.y, d=Math.hypot(dx,dy); if(d<0.6){ p.anda=false; return; } const s=Math.min(d,vel*dt); p.x+=dx/d*s; p.y+=dy/d*s; p.anda=true; p.dir=(dy<0&&Math.abs(dy)>Math.abs(dx))?'c':'f'; }
+  function mover(p,tx,ty,vel,dt){ ty=limY(ty); const dx=tx-p.x, dy=ty-p.y, d=Math.hypot(dx,dy); if(d<0.6){ p.anda=false; p.dir=p.lado<0?'direita':'esquerda'; return; } const s=Math.min(d,vel*dt); p.x+=dx/d*s; p.y+=dy/d*s; p.anda=true; p.dir=Math.abs(dx)>Math.abs(dy)*0.8?(dx>0?'direita':'esquerda'):(dy<0?'costas':'frente'); }
   function chutar(p,todos){
     let ax=p.lado<0?F.x1+3:F.x0-3, ay=cyF+(Math.random()*2-1)*BOCA*1.3, v=60+Math.random()*35;
     const comp=todos.filter(q=>q!==p&&!q.gk&&q.lado===p.lado&&(p.lado<0?q.x>p.x+6:q.x<p.x-6));
@@ -2856,7 +2853,7 @@ function escMontar(){
   function digito(n,x,y,c){ const d=DIG[n]; for(let i=0;i<15;i++) if(d[i]==='1') r(x+i%3,y+Math.floor(i/3),1,1,c); }
 
   /* ── VESTIÁRIO ── */
-  const parados=[0,1,2].map(i=>({cfg:avatarDe(nomes[10+i],coresC[(i*2+1)%coresC.length]), x:RV.x+[34,66,176][i], y:RV.y+80}));
+  const parados=[0,1,2].map(i=>({cfg:deJogo(avatarDe(nomes[10+i],coresC[(i*2+1)%coresC.length])), x:RV.x+[34,66,176][i], y:RV.y+80}));
   function vestDesenha(t){
     const R=RV;
     r(R.x,R.y,R.w,40,'#26384f'); r(R.x,R.y+40,R.w,2,'#1a2638');
@@ -2872,7 +2869,7 @@ function escMontar(){
     // bancos
     [[R.x+12,78],[R.x+108,78]].forEach(([x])=>{ r(x,R.y+62,80,4,'#9a6a3a'); r(x,R.y+66,80,2,'#6e4a28'); r(x+4,R.y+68,2,6,'#4a3020'); r(x+74,R.y+68,2,6,'#4a3020'); });
     r(R.x+150,R.y+60,10,3,'#ecf0f1'); r(R.x+151,R.y+59,8,1,'#d0d6de');   // toalha
-    parados.forEach((p,i)=>boneco(p.cfg,p.x,p.y+(Math.floor(t/700+i)%2&&!parado?-1:0),'f',t,false));
+    parados.forEach((p,i)=>boneco(p.cfg,p.x,p.y+(Math.floor(t/700+i)%2&&!parado?-0.5:0),'frente',t,false));
     E.atras('vestiario',g,0);
   }
 
@@ -2888,7 +2885,7 @@ function escMontar(){
     r(R.x+18,R.y+50,64,4,'#F2B33D'); r(R.x+18,R.y+54,64,12,'#1a2638'); r(R.x+18,R.y+54,64,1,'#c98a24');
     [R.x+38,R.x+60].forEach(x=>{ r(x,R.y+44,1,7,'#24242a'); r(x-1,R.y+43,3,2,'#3a3a3a'); });
     r(R.x+46,R.y+48,8,3,'#ecf0f1');                     // papel
-    reporteres.forEach((p,i)=>{ boneco(p.cfg,p.x,p.y,'c',t,false); r(p.x-4,p.y-31,8,5,'#24242a'); r(p.x-1,p.y-32,3,2,'#555');
+    reporteres.forEach((p,i)=>{ boneco(p.cfg,p.x,p.y,'costas',t,false); r(p.x-4,p.y-31,8,5,'#24242a'); r(p.x-1,p.y-32,3,2,'#555');
       if(!parado&&Math.floor(t/900+i*1.7)%5===0&&Math.floor(t/90)%2){ r(p.x-2,p.y-38,5,5,'rgba(255,255,255,.9)'); r(p.x-4,p.y-36,9,1,'rgba(255,255,255,.7)'); r(p.x,p.y-40,1,9,'rgba(255,255,255,.7)'); } });
   }
 
@@ -2922,12 +2919,12 @@ function escMontar(){
   if(AV.carregar) AV.carregar().then(a=>{ if(a&&E.definirEu) E.definirEu(a); }).catch(()=>{});
 
   function desenhar(t){
-    r(0,0,W,H,'#0b1422');
+    g.hd.limpar(); r(0,0,W,H,'#0b1422');
     campoDesenha(t); vestDesenha(t); impDesenha(t); trofDesenha(t);
     SALAS.forEach(R=>{ [[R.x-1,R.y,2,R.h],[R.x+R.w-1,R.y,2,R.h],[R.x,R.y-1,R.w,2],[R.x,R.y+R.h-1,R.w,2]].forEach(q=>E.recortar(q[0],q[1],q[2],q[3]).forEach(z=>r(z.x,z.y,z.w,z.h,'#0b1422'))); });
     E.desenhar(g);
     r(0,0,W,M,'#F2B33D'); r(0,H-M,W,M,'#F2B33D'); r(0,0,M,H,'#F2B33D'); r(W-M,0,M,H,'#F2B33D');
-    escala2x();
+    escala2x(); g.hd.sobre(gv);
   }
   const caixa=document.getElementById('escSalas');
   SALAS.forEach(R=>{ const b=document.createElement('button'); b.type='button'; b.className='esc-sala'; b.dataset.id=R.id; b.setAttribute('aria-label',R.nome);
