@@ -2777,9 +2777,9 @@ function escMontar(){
   // avatar automático de cada jogador (fixo pelo nome); a camisa vira o colete do time
   const avatarDe=(nome,camisa)=>{ const a=AV.completar(AV.sortear(semente('fut:'+nome))); if(camisa){ a.camisa=camisa; } return a; };
   const deJogo=a=>{ a.parteCima='camiseta'; a.parteBaixo='shorts'; return a; };   // quem joga: camiseta (o colete do time) e shorts
-  function boneco(c,x,y,dir,t,anda){
+  function boneco(c,x,y,dir,t,anda,i,humor){
     g.fillStyle='rgba(0,0,0,.28)'; g.fillRect(Math.round(x-5),Math.round(y)-1,10,2);
-    g.hd.pessoa(c, dir, anda?1+Math.floor(t/110)%4:0, x-7, y-28);
+    g.hd.pessoa(c, dir, anda?1+Math.floor(t/110)%4:0, x-7, y-28, 0, AV.rosto(t,i||0,humor));
   }
   // quem aparece: jogadores frequentes do elenco (avatares automáticos)
   const nomes=(()=>{ const l=(typeof PLAYERS!=='undefined'?PLAYERS:[]).filter(p=>p.freq!==false).map(p=>p.nome); const rnd=semente('clube'); for(let i=l.length-1;i>0;i--){ const j=Math.floor(rnd()*(i+1)); [l[i],l[j]]=[l[j],l[i]]; } while(l.length<16) l.push('Jogador '+l.length); return l; })();
@@ -2787,7 +2787,7 @@ function escMontar(){
 
   /* ── CAMPO: 5 contra 5, bola de verdade (y = altura dos pés) ── */
   const F={x0:RC.x+9, x1:RC.x+RC.w-9, y0:RC.y+33, y1:RC.y+RC.h-4}, cyF=Math.round((F.y0+F.y1)/2), BOCA=11;
-  let corA=coresC[0], corB=coresC[2], placarA=0, placarB=0, festa=0, kickoff=0;
+  let corA=coresC[0], corB=coresC[2], placarA=0, placarB=0, festa=0, kickoff=0, marcou=0;   // marcou: lado do último gol
   const goleiro=c=>{ const a=AV.completar(c); a.camisa='#17171c'; a.parteCima='camisa'; return a; };   // goleiro de manga comprida
   const time=(lado,cor,off)=>[0,1,2,3,4].map(k=>{ const nm=nomes[off+k];
     const base=[[0,0],[34,-16],[34,16],[66,-9],[72,13]][k], hx=lado<0?F.x0+5+base[0]:F.x1-5-base[0], hy=cyF+base[1];
@@ -2810,8 +2810,8 @@ function escMontar(){
     bola.x+=bola.vx*dt; bola.y+=bola.vy*dt; const at=Math.pow(0.32,dt); bola.vx*=at; bola.vy*=at; bola.cd-=dt;
     if(bola.y<F.y0+2){ bola.y=F.y0+2; bola.vy=Math.abs(bola.vy); } if(bola.y>F.y1-1){ bola.y=F.y1-1; bola.vy=-Math.abs(bola.vy); }
     const naBoca=Math.abs(bola.y-cyF)<BOCA;
-    if(festa<=0&&bola.x<F.x0-2){ if(naBoca){ placarB++; festa=1.6; } else { bola.x=F.x0-2; bola.vx=Math.abs(bola.vx); } }
-    if(festa<=0&&bola.x>F.x1+2){ if(naBoca){ placarA++; festa=1.6; } else { bola.x=F.x1+2; bola.vx=-Math.abs(bola.vx); } }
+    if(festa<=0&&bola.x<F.x0-2){ if(naBoca){ placarB++; festa=1.6; marcou=1; } else { bola.x=F.x0-2; bola.vx=Math.abs(bola.vx); } }
+    if(festa<=0&&bola.x>F.x1+2){ if(naBoca){ placarA++; festa=1.6; marcou=-1; } else { bola.x=F.x1+2; bola.vx=-Math.abs(bola.vx); } }
     if(festa>0) bola.x=Math.max(F.x0-6,Math.min(F.x1+6,bola.x));
     const todos=TA.concat(TB);
     [TA,TB].forEach(T=>{
@@ -2824,6 +2824,20 @@ function escMontar(){
         else mover(p,p.hx+(bola.x-(F.x0+F.x1)/2)*0.45,p.hy+(bola.y-p.hy)*0.3,15,dt);
       });
     });
+  }
+  /* o Jack Russell invade o campo: corre atrás da bola, dá uma cabeçada de vez em quando, pula no gol e descansa abanando na lateral */
+  const cao={x:RC.x+16,y:F.y1,rota:[],acao:'abana',t:0,t0:0,vira:false,dir:'lado',andou:0,late:0,resta:2.5,sai:false};
+  function caoAtualiza(dt){
+    const c=cao; c.t+=dt; c.resta-=dt; if(c.late>0) c.late-=dt;
+    if(festa>0&&c.acao!=='pula'){ c.rota=[]; c.acao='pula'; c.t0=c.t; c.late=0.9; c.resta=1.44; }                         // gol: comemora pulando
+    if(!c.rota.length){ if(c.resta>0) return; if(c.sai||c.acao!=='pula'||Math.random()<0.5){ c.sai=false; c.rota=[1]; c.resta=7+Math.random()*9; } else { c.acao='senta'; c.resta=1.2; } return; }
+    const fora=c.resta<=0; if(fora) c.sai=true;                                                                          // cansou: vai para a beira do campo
+    const ax=c.sai?(c.x<(F.x0+F.x1)/2?F.x0+10:F.x1-10):bola.x+(bola.vx>0?-6:6), ay=c.sai?F.y1:Math.max(F.y0+8,Math.min(F.y1,bola.y+1)), dx=ax-c.x, dy=ay-c.y, d=Math.hypot(dx,dy), passo=52*dt;
+    if(Math.abs(dx)>1.5) c.vira=dx<0; c.dir=Math.abs(dx)>=Math.abs(dy)*0.6?'lado':dy<0?'vai':'vem';
+    if(d>passo){ c.x+=dx/d*passo; c.y+=dy/d*passo; c.andou+=passo; return; }
+    c.x=ax; c.y=ay;
+    if(c.sai){ c.rota=[]; c.acao=Math.random()<0.5?'senta':'abana'; c.resta=2+Math.random()*3; if(Math.random()<0.5) c.late=0.7; }
+    else if(bola.cd<=0&&Math.random()<0.25){ const an=Math.random()*Math.PI*2; bola.vx=Math.cos(an)*45; bola.vy=Math.sin(an)*28; bola.cd=0.4; c.late=0.6; }   // cabeçada
   }
   function campoDesenha(t){
     const R=RC;
@@ -2845,7 +2859,8 @@ function escMontar(){
       r(px,cyF-BOCA,6,1,'#ffffff'); r(px,cyF+BOCA,6,1,'#ffffff'); r(s>0?px:px+5,cyF-BOCA,1,BOCA*2+1,'#ffffff'); });
     if(festa>0&&Math.floor(t/140)%2){ r(R.x,R.y+31,R.w,2,'#F2B33D'); r(R.x,R.y+R.h-2,R.w,2,'#F2B33D'); }
     // jogadores e bola, por profundidade
-    const ent=TA.concat(TB).map(p=>({y:p.y,f:()=>boneco(p.cfg,p.x,p.y,p.dir,t,p.anda&&!parado)}));
+    const ent=TA.concat(TB).map((p,i)=>({y:p.y,f:()=>boneco(p.cfg,p.x,p.y,p.dir,t,p.anda&&!parado,i,festa>0?(p.lado===marcou?'feliz':'preocupado'):'')}));
+    ent.push({y:cao.y,f:()=>E.pintarCao(g,cao)});
     ent.push({y:bola.y+0.5,f:()=>{ r(bola.x-1,bola.y,4,1,'rgba(0,0,0,.35)'); r(bola.x-1,bola.y-3,3,3,'#ffffff'); r(bola.x,bola.y-2,1,1,'#1b1b1b'); }});
     ent.sort((a,b)=>a.y-b.y).forEach(e=>e.f());
   }
@@ -2869,7 +2884,7 @@ function escMontar(){
     // bancos
     [[R.x+12,78],[R.x+108,78]].forEach(([x])=>{ r(x,R.y+62,80,4,'#9a6a3a'); r(x,R.y+66,80,2,'#6e4a28'); r(x+4,R.y+68,2,6,'#4a3020'); r(x+74,R.y+68,2,6,'#4a3020'); });
     r(R.x+150,R.y+60,10,3,'#ecf0f1'); r(R.x+151,R.y+59,8,1,'#d0d6de');   // toalha
-    parados.forEach((p,i)=>boneco(p.cfg,p.x,p.y+(Math.floor(t/700+i)%2&&!parado?-0.5:0),'frente',t,false));
+    parados.forEach((p,i)=>boneco(p.cfg,p.x,p.y+(Math.floor(t/700+i)%2&&!parado?-0.5:0),'frente',t,false,i+11,'feliz'));
     E.atras('vestiario',g,0);
   }
 
@@ -2938,7 +2953,7 @@ function escMontar(){
   (function anima(t){
     if(state.tab==='escritorio'&&!document.hidden){
       const dt=ult?Math.min(0.1,(t-ult)/1000):0; ult=t;
-      if(!parado){ campoAtualiza(dt); E.atualizar(t); }
+      if(!parado){ campoAtualiza(dt); caoAtualiza(dt); E.atualizar(t); }
       if(t-ultQ>66){ ultQ=t; desenhar(t); }
     } else ult=0;
     requestAnimationFrame(anima);
